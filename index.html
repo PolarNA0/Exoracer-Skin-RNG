@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exoracer Skin RNG</title>
+<meta name="description" content="Roll random Exoracer skins, fill your collection and chase the Secret tier.">
+<meta name="theme-color" content="#07080d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-orb" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">EX<span>O</span>RACER</div>
+    <div class="brand-sub">Skin RNG</div>
+  </div>
+  <dl class="stats">
+    <div class="stat"><dt>Rolls</dt><dd id="statRolls">0</dd></div>
+    <div class="stat"><dt>Unique</dt><dd id="statUnique">0</dd></div>
+    <div class="stat"><dt>Rarest</dt><dd id="statRarest" data-empty="true">—</dd></div>
+    <div class="stat"><dt>Dupes</dt><dd id="statDupes">0</dd></div>
+  </dl>
+</header>
+
+<main>
+  <section class="roller">
+    <div class="stage" id="stage">
+      <div class="stage-ring" aria-hidden="true"></div>
+      <div class="card is-idle" id="card">
+        <div class="card-media">
+          <img id="skinImg" alt="" draggable="false" hidden>
+          <div class="card-idle" id="cardIdle" aria-hidden="true">?</div>
+          <div class="card-shine" aria-hidden="true"></div>
+        </div>
+        <div class="card-badges">
+          <span class="badge badge-new" id="badgeNew" hidden>NEW</span>
+          <span class="badge badge-dupe" id="badgeDupe" hidden>DUPE <b id="dupeCount">2</b></span>
+        </div>
+      </div>
+      <div class="card-info">
+        <div class="tier-chip" id="tierChip">Ready</div>
+        <h1 class="skin-name" id="skinName">Hit roll to start</h1>
+        <p class="odds" id="odds">125 skins across 7 rarities</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="roll-btn" id="rollBtn">
+        <span class="roll-label">Roll</span>
+        <kbd>Space</kbd>
+      </button>
+      <div class="toggles">
+        <button class="toggle" id="autoBtn" aria-pressed="false">Auto roll</button>
+        <button class="toggle" id="soundBtn" aria-pressed="true">Sound</button>
+        <button class="toggle" id="fastBtn" aria-pressed="false">Fast mode</button>
+      </div>
+    </div>
+
+    <div class="recent">
+      <div class="recent-head">
+        <h2>Recent rolls</h2>
+        <button class="link" id="clearRecent">clear</button>
+      </div>
+      <div class="recent-strip" id="recentStrip">
+        <p class="empty">Nothing yet — your last 14 pulls show up here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="collection">
+    <div class="coll-head">
+      <div>
+        <h2>Collection</h2>
+        <p class="coll-progress"><span id="collCount">0</span> of <span id="collTotal">125</span> found · <span id="collPct">0%</span></p>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Collection progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="chips" id="tierFilters"></div>
+      <div class="search-row">
+        <input id="search" type="search" placeholder="Search skins…" autocomplete="off" aria-label="Search skins">
+        <label class="switch"><input type="checkbox" id="unownedOnly"><span>Unowned only</span></label>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="coll-foot">
+      <button class="danger" id="resetBtn">Reset save</button>
+    </div>
+  </section>
+</main>
+
+<footer>Fan-made RNG tool · Exoracer skins belong to Nyan Studio Games</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>

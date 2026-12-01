@@ -1,0 +1,581 @@
+const SAVE_KEY = "exoracer-skin-rng:v1";
+const RECENT_MAX = 14;
+const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const $ = (id) => document.getElementById(id);
+
+const ui = {
+  stage: $("stage"),
+  card: $("card"),
+  cardIdle: $("cardIdle"),
+  img: $("skinImg"),
+  tierChip: $("tierChip"),
+  skinName: $("skinName"),
+  odds: $("odds"),
+  badgeNew: $("badgeNew"),
+  badgeDupe: $("badgeDupe"),
+  dupeCount: $("dupeCount"),
+  rollBtn: $("rollBtn"),
+  autoBtn: $("autoBtn"),
+  soundBtn: $("soundBtn"),
+  fastBtn: $("fastBtn"),
+  statRolls: $("statRolls"),
+  statUnique: $("statUnique"),
+  statRarest: $("statRarest"),
+  statDupes: $("statDupes"),
+  recentStrip: $("recentStrip"),
+  clearRecent: $("clearRecent"),
+  tierFilters: $("tierFilters"),
+  search: $("search"),
+  unownedOnly: $("unownedOnly"),
+  grid: $("grid"),
+  collCount: $("collCount"),
+  collTotal: $("collTotal"),
+  collPct: $("collPct"),
+  progressBar: $("progressBar"),
+  progressFill: $("progressFill"),
+  resetBtn: $("resetBtn"),
+  toast: $("toast"),
+};
+
+let data = null;
+let tierById = new Map();
+let tierIndexById = new Map();
+let poolByTier = new Map();
+let totalWeight = 0;
+let oddsBySkin = new Map();
+
+const state = {
+  rolls: 0,
+  counts: {},
+  recent: [],
+  rarest: -1,
+  settings: { sound: true, fast: false, auto: false },
+};
+
+let rolling = false;
+let autoTimer = null;
+let audioCtx = null;
+const tileRefs = new Map();
+
+/* ------------------------------ persistence ------------------------------ */
+
+function load() {
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+  } catch {
+    saved = null;
+  }
+  if (!saved) return;
+  state.rolls = Number(saved.rolls) || 0;
+  state.counts = saved.counts && typeof saved.counts === "object" ? saved.counts : {};
+  state.recent = Array.isArray(saved.recent) ? saved.recent.slice(0, RECENT_MAX) : [];
+  state.rarest = Number.isInteger(saved.rarest) ? saved.rarest : -1;
+  state.settings = { ...state.settings, ...(saved.settings || {}) };
+}
+
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch {
+    /* storage full or blocked — game still works for this session */
+  }
+}
+
+/* --------------------------------- audio --------------------------------- */
+
+function tone(freq, duration = 0.06, type = "triangle", volume = 0.05, delay = 0) {
+  if (!state.settings.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(volume, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.03);
+  } catch {
+    /* audio is a nice-to-have */
+  }
+}
+
+const REVEAL_CHORDS = [
+  [330],
+  [392, 494],
+  [440, 554, 660],
+  [494, 622, 740],
+  [523, 659, 784, 1046],
+  [587, 740, 880, 1174],
+  [659, 830, 988, 1318, 1568],
+];
+
+function playReveal(tierIndex) {
+  const notes = REVEAL_CHORDS[Math.min(tierIndex, REVEAL_CHORDS.length - 1)];
+  notes.forEach((n, i) => tone(n, 0.16 + tierIndex * 0.03, "triangle", 0.045, i * 0.045));
+}
+
+/* -------------------------------- helpers -------------------------------- */
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function formatOneIn(p) {
+  if (!p || p <= 0) return "—";
+  return `1 in ${Math.round(1 / p).toLocaleString("en-US")}`;
+}
+
+function applyTierVars(node, tier) {
+  node.style.setProperty("--tier", tier.color);
+  node.style.setProperty("--tier-glow", tier.glow);
+}
+
+function pickTier() {
+  let roll = Math.random() * totalWeight;
+  for (const tier of data.tiers) {
+    roll -= tier.weight;
+    if (roll <= 0) return tier;
+  }
+  return data.tiers[data.tiers.length - 1];
+}
+
+/* --------------------------------- rolling -------------------------------- */
+
+async function cycleReel() {
+  ui.card.classList.add("rolling");
+  const frames = 10;
+  for (let i = 0; i < frames; i++) {
+    const random = data.skins[Math.floor(Math.random() * data.skins.length)];
+    ui.img.src = random.image;
+    tone(240 + i * 26, 0.03, "square", 0.018);
+    await sleep(34 + i * 9);
+  }
+  ui.card.classList.remove("rolling");
+}
+
+function burst(tier, count) {
+  for (let i = 0; i < count; i++) {
+    const spark = document.createElement("span");
+    spark.className = "spark";
+    spark.style.setProperty("--spark", tier.color);
+    spark.style.left = `${50 + (Math.random() - 0.5) * 26}%`;
+    spark.style.top = "42%";
+    ui.stage.appendChild(spark);
+    const dx = (Math.random() - 0.5) * 460;
+    const dy = -(Math.random() * 280 + 40);
+    const anim = spark.animate(
+      [
+        { transform: "translate(0, 0) scale(1)", opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.15)`, opacity: 0 },
+      ],
+      { duration: 700 + Math.random() * 600, easing: "cubic-bezier(.2,.7,.3,1)" }
+    );
+    anim.onfinish = () => spark.remove();
+  }
+}
+
+function showResult(skin, tier, isNew, count, tierIndex, instant) {
+  applyTierVars(ui.card, tier);
+  applyTierVars(ui.tierChip, tier);
+  applyTierVars(ui.stage.querySelector(".stage-ring"), tier);
+
+  ui.card.classList.remove("is-idle", "pop", "shake", "revealed");
+  ui.cardIdle.hidden = true;
+  ui.img.hidden = false;
+  ui.img.src = skin.image;
+  ui.img.alt = skin.name;
+
+  ui.tierChip.textContent = tier.name;
+  ui.skinName.textContent = skin.name;
+  ui.odds.textContent = `${formatOneIn(oddsBySkin.get(skin.id))} chance · ${count} owned`;
+
+  ui.badgeNew.hidden = !isNew;
+  ui.badgeDupe.hidden = isNew;
+  ui.dupeCount.textContent = count;
+
+  if (!instant) {
+    void ui.card.offsetWidth;
+    ui.card.classList.add(tierIndex >= 5 ? "shake" : "pop", "revealed");
+    if (tierIndex >= 3) burst(tier, 14 + tierIndex * 8);
+  }
+  playReveal(tierIndex);
+}
+
+async function roll() {
+  if (rolling || !data) return;
+  rolling = true;
+  ui.rollBtn.disabled = true;
+
+  const tier = pickTier();
+  const tierIndex = tierIndexById.get(tier.id);
+  const pool = poolByTier.get(tier.id);
+  const skin = pool[Math.floor(Math.random() * pool.length)];
+
+  const previous = state.counts[skin.id] || 0;
+  state.counts[skin.id] = previous + 1;
+  state.rolls += 1;
+  if (tierIndex > state.rarest) state.rarest = tierIndex;
+  state.recent.unshift({ id: skin.id, name: skin.name, tier: tier.id, isNew: previous === 0 });
+  state.recent = state.recent.slice(0, RECENT_MAX);
+
+  const instant = state.settings.fast || prefersReduced;
+  if (!instant) await cycleReel();
+
+  showResult(skin, tier, previous === 0, previous + 1, tierIndex, instant);
+
+  if (tierIndex >= 5) toast(`${tier.name} pull: ${skin.name}!`);
+
+  renderStats();
+  renderRecent();
+  refreshCollection(skin.id);
+  save();
+
+  ui.rollBtn.disabled = false;
+  rolling = false;
+}
+
+/* -------------------------------- rendering ------------------------------- */
+
+function renderStats() {
+  const unique = Object.keys(state.counts).length;
+  ui.statRolls.textContent = state.rolls.toLocaleString("en-US");
+  ui.statUnique.textContent = `${unique}/${data.skins.length}`;
+  ui.statDupes.textContent = Math.max(0, state.rolls - unique).toLocaleString("en-US");
+
+  if (state.rarest >= 0) {
+    const tier = data.tiers[state.rarest];
+    ui.statRarest.textContent = tier.name;
+    ui.statRarest.dataset.empty = "false";
+    ui.statRarest.style.color = tier.color;
+  } else {
+    ui.statRarest.textContent = "—";
+    ui.statRarest.dataset.empty = "true";
+    ui.statRarest.style.color = "";
+  }
+}
+
+function renderRecent() {
+  ui.recentStrip.replaceChildren();
+  if (!state.recent.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Nothing yet — your last 14 pulls show up here.";
+    ui.recentStrip.append(p);
+    return;
+  }
+  for (const entry of state.recent) {
+    const skin = data.skins.find((s) => s.id === entry.id);
+    const tier = tierById.get(entry.tier);
+    const node = document.createElement("div");
+    node.className = `pull${entry.isNew ? " is-new" : ""}`;
+    applyTierVars(node, tier);
+    node.title = `${entry.name} · ${tier.name}`;
+    const img = document.createElement("img");
+    img.src = skin.image;
+    img.alt = entry.name;
+    img.loading = "lazy";
+    node.append(img);
+    ui.recentStrip.append(node);
+  }
+}
+
+function buildFilters() {
+  const makeChip = (label, value, tier) => {
+    const chip = document.createElement("button");
+    chip.className = "chip";
+    chip.type = "button";
+    chip.dataset.filter = value;
+    chip.setAttribute("aria-pressed", value === "all" ? "true" : "false");
+    if (tier) {
+      applyTierVars(chip, tier);
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      chip.append(dot);
+    }
+    const text = document.createElement("span");
+    text.textContent = label;
+    chip.append(text);
+    const count = document.createElement("span");
+    count.className = "count";
+    count.dataset.countFor = value;
+    chip.append(count);
+    chip.addEventListener("click", () => {
+      ui.tierFilters.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      rebuildGrid();
+    });
+    return chip;
+  };
+
+  ui.tierFilters.append(makeChip("All", "all", null));
+  for (const tier of data.tiers) ui.tierFilters.append(makeChip(tier.name, tier.id, tier));
+}
+
+function updateFilterCounts() {
+  const unique = Object.keys(state.counts).length;
+  const allCount = ui.tierFilters.querySelector('[data-count-for="all"]');
+  if (allCount) allCount.textContent = `${unique}/${data.skins.length}`;
+  for (const tier of data.tiers) {
+    const pool = poolByTier.get(tier.id);
+    const found = pool.filter((s) => state.counts[s.id]).length;
+    const node = ui.tierFilters.querySelector(`[data-count-for="${tier.id}"]`);
+    if (node) node.textContent = `${found}/${pool.length}`;
+  }
+}
+
+function activeTierFilter() {
+  const chip = ui.tierFilters.querySelector('.chip[aria-pressed="true"]');
+  return chip ? chip.dataset.filter : "all";
+}
+
+function makeTile(skin) {
+  const tier = tierById.get(skin.tier);
+  const count = state.counts[skin.id] || 0;
+  const tile = document.createElement("div");
+  tile.className = `tile ${count ? "is-found" : "is-locked"}`;
+  tile.dataset.skin = skin.id;
+  applyTierVars(tile, tier);
+
+  const img = document.createElement("img");
+  img.src = skin.image;
+  img.alt = count ? skin.name : "Undiscovered skin";
+  img.loading = "lazy";
+  tile.append(img);
+
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = skin.name;
+  tile.append(name);
+
+  if (count) {
+    const badge = document.createElement("span");
+    badge.className = "count";
+    badge.textContent = `×${count}`;
+    tile.append(badge);
+  }
+
+  tile.title = count ? `${skin.name} — ${tier.name} · owned ×${count}` : `${tier.name} · not found yet`;
+  tileRefs.set(skin.id, tile);
+  return tile;
+}
+
+function rebuildGrid() {
+  tileRefs.clear();
+  const query = ui.search.value.trim().toLowerCase();
+  const tierFilter = activeTierFilter();
+  const onlyUnowned = ui.unownedOnly.checked;
+  const fragment = document.createDocumentFragment();
+  let shown = 0;
+
+  for (const skin of data.skins) {
+    if (tierFilter !== "all" && skin.tier !== tierFilter) continue;
+    if (onlyUnowned && state.counts[skin.id]) continue;
+    if (query && !skin.name.toLowerCase().includes(query)) continue;
+    fragment.append(makeTile(skin));
+    shown += 1;
+  }
+
+  if (!shown) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "No skins match those filters.";
+    ui.grid.replaceChildren(empty);
+    return;
+  }
+  ui.grid.replaceChildren(fragment);
+}
+
+function refreshCollection(changedSkinId) {
+  const unique = Object.keys(state.counts).length;
+  const total = data.skins.length;
+  const pct = Math.round((unique / total) * 100);
+  ui.collCount.textContent = unique;
+  ui.collTotal.textContent = total;
+  ui.collPct.textContent = `${pct}%`;
+  ui.progressFill.style.width = `${pct}%`;
+  ui.progressBar.setAttribute("aria-valuenow", String(pct));
+  updateFilterCounts();
+
+  const filtersActive = ui.search.value.trim() || ui.unownedOnly.checked || activeTierFilter() !== "all";
+  if (filtersActive) {
+    rebuildGrid();
+    return;
+  }
+
+  const tile = tileRefs.get(changedSkinId);
+  if (!tile) return;
+  const skin = data.skins.find((s) => s.id === changedSkinId);
+  const count = state.counts[changedSkinId];
+  tile.classList.toggle("is-found", count > 0);
+  tile.classList.toggle("is-locked", !count);
+  tile.classList.add("just-found");
+  setTimeout(() => tile.classList.remove("just-found"), 900);
+  const existing = tile.querySelector(".count");
+  if (existing) existing.textContent = `×${count}`;
+  else {
+    const badge = document.createElement("span");
+    badge.className = "count";
+    badge.textContent = `×${count}`;
+    tile.append(badge);
+  }
+  tile.title = `${skin.name} — ${tierById.get(skin.tier).name} · owned ×${count}`;
+}
+
+/* --------------------------------- toasts --------------------------------- */
+
+let toastTimer = null;
+function toast(message) {
+  ui.toast.textContent = message;
+  ui.toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ui.toast.classList.remove("show"), 2200);
+}
+
+/* -------------------------------- controls -------------------------------- */
+
+function setToggle(button, on, key) {
+  button.setAttribute("aria-pressed", String(on));
+  state.settings[key] = on;
+  save();
+}
+
+function setAuto(on) {
+  setToggle(ui.autoBtn, on, "auto");
+  clearInterval(autoTimer);
+  autoTimer = null;
+  if (on) {
+    roll();
+    autoTimer = setInterval(roll, state.settings.fast ? 140 : 620);
+  }
+}
+
+function bindEvents() {
+  ui.rollBtn.addEventListener("click", () => {
+    roll();
+    if (state.settings.auto) setAuto(true);
+  });
+
+  ui.autoBtn.addEventListener("click", () => setAuto(!state.settings.auto));
+
+  ui.soundBtn.addEventListener("click", () => {
+    setToggle(ui.soundBtn, !state.settings.sound, "sound");
+    if (state.settings.sound) tone(660, 0.08, "triangle", 0.05);
+  });
+
+  ui.fastBtn.addEventListener("click", () => {
+    setToggle(ui.fastBtn, !state.settings.fast, "fast");
+    if (state.settings.auto) setAuto(true);
+  });
+
+  ui.clearRecent.addEventListener("click", () => {
+    state.recent = [];
+    renderRecent();
+    save();
+  });
+
+  ui.search.addEventListener("input", rebuildGrid);
+  ui.unownedOnly.addEventListener("change", rebuildGrid);
+
+  ui.resetBtn.addEventListener("click", () => {
+    if (!window.confirm("Reset your collection, rolls and stats? This cannot be undone.")) return;
+    setAuto(false);
+    state.rolls = 0;
+    state.counts = {};
+    state.recent = [];
+    state.rarest = -1;
+    save();
+    renderStats();
+    renderRecent();
+    rebuildGrid();
+    refreshCollection(null);
+    ui.card.classList.add("is-idle");
+    ui.card.classList.remove("pop", "shake", "revealed");
+    ui.img.hidden = true;
+    ui.cardIdle.hidden = false;
+    ui.tierChip.textContent = "Ready";
+    ui.skinName.textContent = "Hit roll to start";
+    ui.odds.textContent = `${data.skins.length} skins across ${data.tiers.length} rarities`;
+    ui.badgeNew.hidden = true;
+    ui.badgeDupe.hidden = true;
+    toast("Save reset");
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.code !== "Space" && event.code !== "Enter") return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "BUTTON" || target.tagName === "TEXTAREA")) return;
+    event.preventDefault();
+    roll();
+  });
+}
+
+/* ---------------------------------- boot ---------------------------------- */
+
+function preloadImages() {
+  const warm = () => {
+    for (const skin of data.skins) {
+      const img = new Image();
+      img.src = skin.image;
+    }
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 });
+  else setTimeout(warm, 800);
+}
+
+async function boot() {
+  const response = await fetch("data/skins.json");
+  if (!response.ok) throw new Error(`Could not load skins.json (${response.status})`);
+  data = await response.json();
+
+  for (const tier of data.tiers) {
+    tierById.set(tier.id, tier);
+    tierIndexById.set(tier.id, data.tiers.indexOf(tier));
+    poolByTier.set(tier.id, []);
+    totalWeight += tier.weight;
+  }
+  for (const skin of data.skins) {
+    const pool = poolByTier.get(skin.tier);
+    if (!pool) throw new Error(`Skin "${skin.name}" references unknown tier "${skin.tier}"`);
+    pool.push(skin);
+  }
+  for (const skin of data.skins) {
+    const tier = tierById.get(skin.tier);
+    oddsBySkin.set(skin.id, tier.weight / totalWeight / poolByTier.get(skin.tier).length);
+  }
+
+  load();
+  buildFilters();
+  renderStats();
+  renderRecent();
+  rebuildGrid();
+  refreshCollection(null);
+  bindEvents();
+
+  ui.collTotal.textContent = data.skins.length;
+  ui.odds.textContent = `${data.skins.length} skins across ${data.tiers.length} rarities`;
+
+  ui.soundBtn.setAttribute("aria-pressed", String(state.settings.sound));
+  ui.fastBtn.setAttribute("aria-pressed", String(state.settings.fast));
+  if (state.settings.auto) setAuto(true);
+
+  if (state.rolls > 0 && state.recent.length) {
+    const last = state.recent[0];
+    const skin = data.skins.find((s) => s.id === last.id);
+    const tier = tierById.get(last.tier);
+    if (skin && tier) {
+      const tierIndex = tierIndexById.get(tier.id);
+      showResult(skin, tier, last.isNew, state.counts[skin.id] || 1, tierIndex, true);
+    }
+  }
+
+  preloadImages();
+}
+
+boot().catch((error) => {
+  console.error(error);
+  ui.skinName.textContent = "Failed to load skins";
+  ui.odds.textContent = error.message;
+});
