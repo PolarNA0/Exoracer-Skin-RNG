@@ -10,6 +10,8 @@ in `localStorage`, and shows per-tier odds.
 - `app.js` — ES module: data loading, weighted rolls, reveal animation, save/load, collection UI,
   account/leaderboard dialogs and the avatar picker
 - `account.js` — local accounts: PBKDF2-SHA256 password hashing, session, per-user save keys, avatars
+- `storage.js` — `DATA_VERSION`, key prefixing (`key(...)`) and purge of older-version keys
+- `admin.js` — admin PIN, rarity overrides (`exoracer-skin-rng:v4:rarity`) and export
 - `leaderboard.js` — daily/all-time board, one row per player per day (rarest pull wins)
 - `data/skins.json` — the single source of truth for rarities and skins
 - `assets/skins/` — locally stored skin images
@@ -45,23 +47,37 @@ Tier weights do not have to total 100 — they are normalised. A skin's chance i
 `tier.weight / totalWeight / skinsInTier`, which the UI renders as "1 in N".
 
 ## Accounts, avatars and the leaderboard
-
 Everything is client-side and per-device; there is no backend.
 
-- Accounts live in `exoracer-skin-rng:accounts:v1` (`{ users: { <lowercased name>: { salt, hash } } }`).
-  The password hash is PBKDF2-SHA256, 150k iterations, 16-byte random salt, so
-  `crypto.subtle` (https or localhost) is required. This is a profile lock, not
-  real security — anyone with devtools can read or edit the store.
-- Each profile has its own save at `exoracer-skin-rng:state:v3:<name>`; guests use
-  `...:guest`. Signing up copies the guest save across once so nobody loses progress.
-  The pre-accounts key `exoracer-skin-rng:v2` is migrated into the guest profile.
-- Avatars are a skin id at `exoracer-skin-rng:avatar:v1:<name>`. Only unlocked
-  skins can be chosen. Guests can have one too.
-- The board at `exoracer-skin-rng:leaderboard:v1` keeps one row per player per day,
-  scored by the 1-in-N denominator (bigger = rarer). A later, commoner roll never
-  replaces a better one; it only refreshes the avatar. Rows older than 30 days are
-  pruned. It is intentionally written through an async `submit()` / `top()` API so
-  it can be swapped for a real backend without touching the UI.
+- All keys are built with `key(...)` from `storage.js` and carry `DATA_VERSION`
+  (`exoracer-skin-rng:v4:*`). Accounts (`exoracer-skin-rng:accounts:v1`) and the
+  session (`exoracer-skin-rng:session:v1`) are version-free so a bump keeps logins.
+- Bumping `DATA_VERSION` in `storage.js` wipes every collection, avatar and
+  leaderboard row; `purgeOldData()` removes stale keys on boot. That is the reset
+  mechanism — do not hand-delete keys.
+- Accounts are `{ users: { <lowercased name>: { salt, hash } } }`. The password hash
+  is PBKDF2-SHA256, 150k iterations, 16-byte random salt, so `crypto.subtle`
+  (https or localhost) is required. This is a profile lock, not real security —
+  anyone with devtools can read or edit the store.
+- Each profile has its own save at `...:v4:state:<name>`; guests use `...:state:guest`.
+  Signing up copies the guest save across once so nobody loses progress.
+- Avatars are a skin id at `...:v4:avatar:<name>`. Only unlocked skins can be chosen.
+- The board at `...:v4:leaderboard` keeps one row per player per day, scored by the
+  1-in-N denominator (bigger = rarer). A later, commoner roll never replaces a better
+  one; it only refreshes the avatar. Rows older than 30 days are pruned. It is written
+  through an async `submit()` / `top()` API so it can be swapped for a backend.
+
+## Admin
+
+`Admin` in the top bar opens a PIN gate (`ADMIN_PIN` in `admin.js`, `6741`), then a
+searchable list of all 211 skins with a rarity dropdown each. A change calls
+`setOverride(id, tier, baseTier)` (writes only real changes), rebuilds the tier pools
+with `buildPools()` and re-renders filters, stats, grid and the current card.
+`Export` downloads `rarity-overrides.json` for baking into `data/skins.json`;
+`Reset all` clears the store and restores `skin.baseTier`.
+
+Overrides are per-device only — they are not published by `data/skins.json`, so a
+rarity that should apply to everyone must be committed to the data file itself.
 
 ## Adding or replacing skins
 
@@ -89,6 +105,14 @@ im.crop(im.getchannel("A").getbbox()).save(path, optimize=True)
 
 `ewc26-fourteen-xs.png` is listed in the manifest but 404s upstream, so the pool
 holds 53 EWC26 skins. Re-run the build script if that image ever appears.
+
+## Gotchas
+
+- Every `ui.<name>` used in `app.js` must be declared in the `ui` map; a missing
+  entry throws inside `openAdmin`-style handlers and the dialog silently never
+  opens. Check with a quick `ui.`-usage vs map-key diff after editing.
+- Controls placed at the very bottom of the page (footer) are unreliable to click
+  in the automated browser harness; keep action buttons in the top bar.
 
 ## Running
 
