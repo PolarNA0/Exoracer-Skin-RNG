@@ -88,7 +88,9 @@ Everything is client-side and per-device; there is no backend.
 
 ## Admin
 
-`Admin` in the top bar opens a PIN gate (`ADMIN_PIN` in `admin.js`, `6741`), then a
+`Admin` is only mounted when the URL has `?dev=1` (`DEV_MODE` in `app.js`); otherwise
+the button is removed from the DOM. Do not treat it as access control — `ADMIN_PIN`
+ships in `admin.js` and the panel only writes localStorage. It opens a PIN gate, then a
 searchable list of all 211 skins. Each row has a tier dropdown and a `1 in N` field.
 
 - The field is prefilled with the skin's *effective* odds, so it doubles as a readout.

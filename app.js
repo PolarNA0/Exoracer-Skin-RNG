@@ -1,6 +1,11 @@
 import { currentUser, signIn, signUp, signOut, deleteAccount, stateKeyFor, getAvatar, setAvatar } from "./account.js";
 import { submit as submitScore, top as topScores, personalBest } from "./leaderboard.js";
 import { ADMIN_PIN, countOverrides, exportOverrides, loadOverrides, saveOverrides } from "./admin.js";
+
+// The admin panel is a local authoring tool, not a protected feature: the PIN
+// ships in admin.js and anyone can read it. It is only mounted with ?dev=1 so
+// visitors never see it, and it can only edit this device's copy of the odds.
+const DEV_MODE = new URLSearchParams(location.search).has("dev");
 import { purgeOldData } from "./storage.js";
 
 const RECENT_MAX = 14;
@@ -1064,7 +1069,8 @@ function downloadOverrides() {
 function bindEvents() {
   ui.rollBtn.addEventListener("click", () => roll());
 
-  ui.adminBtn.addEventListener("click", openAdmin);
+  if (DEV_MODE) ui.adminBtn.addEventListener("click", openAdmin);
+  else ui.adminBtn.remove();
   ui.adminForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (ui.adminPin.value.trim() !== ADMIN_PIN) {

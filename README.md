@@ -33,7 +33,10 @@ that script (commons 1-in-10 to 1-in-100, rares 1-in-100 to 1-in-5000, EWC26 1-i
 to 1-in-1000, epics 1-in-5000 to 1-in-9000, legendaries 1-in-10000) with Blue/Green/Red
 fixed at 1-in-2, 1-in-4 and 1-in-8.
 
-Open **Admin** in the top bar and enter the PIN to edit any skin. Each row shows the
+Open the page with `?dev=1` (e.g. `…/Exoracer-Skin-RNG/?dev=1`) to reveal **Admin**
+in the top bar, then enter the PIN. The panel is hidden from normal visitors and is a
+local authoring tool, not a security boundary — the PIN ships in `admin.js`, and edits
+only ever change the browser you are using. Each row shows the
 skin's tier and its configured **1 in N**. Typing a number or picking a tier previews
 the change on this device only (`exoracer-skin-rng:v4:rarity`); **Export** downloads a
 complete `data/rarities.json` including that preview, which is how an edit goes live
