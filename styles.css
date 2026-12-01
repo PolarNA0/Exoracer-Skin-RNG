@@ -619,10 +619,99 @@ main {
 footer {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   text-align: center;
   font-size: 0.72rem;
   color: #5f6678;
   padding: 0 20px 40px;
+}
+
+.link-btn {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: #5f6678;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.link-btn:hover { color: var(--text); border-color: #2c3448; }
+
+/* ---------- admin ---------- */
+.admin-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+
+.admin-bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #0b0d14;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+}
+
+.admin-bar input:focus { outline: none; border-color: var(--accent); }
+
+.admin-list {
+  max-height: 52vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px;
+  background: #0a0c13;
+}
+
+.admin-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 10px;
+}
+
+.admin-row:hover { background: rgba(255, 255, 255, 0.04); }
+
+.admin-row img { width: 30px; height: 30px; object-fit: contain; }
+
+.admin-name {
+  font-size: 0.82rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-tier {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tier) 55%, var(--line));
+  background: color-mix(in srgb, var(--tier) 14%, #0b0d14);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.admin-tier:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+
+.admin-note {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
 }
 
 .toast {

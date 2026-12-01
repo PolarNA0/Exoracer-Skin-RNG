@@ -1,8 +1,5 @@
-const ACCOUNTS_KEY = "exoracer-skin-rng:accounts:v1";
-const SESSION_KEY = "exoracer-skin-rng:session:v1";
-const STATE_PREFIX = "exoracer-skin-rng:state:v3:";
-const AVATAR_PREFIX = "exoracer-skin-rng:avatar:v1:";
-const LEGACY_STATE_KEY = "exoracer-skin-rng:v2";
+import { ACCOUNTS_KEY, SESSION_KEY, key } from "./storage.js";
+
 const ITERATIONS = 150000;
 const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,16}$/;
 
@@ -48,22 +45,22 @@ export function normalize(username) {
 }
 
 export function stateKeyFor(username) {
-  return STATE_PREFIX + (normalize(username) || "guest");
+  return key("state", normalize(username) || "guest");
 }
 
 export function getAvatar(username) {
   try {
-    return localStorage.getItem(AVATAR_PREFIX + (normalize(username) || "guest"));
+    return localStorage.getItem(key("avatar", normalize(username) || "guest"));
   } catch {
     return null;
   }
 }
 
 export function setAvatar(username, skinId) {
-  const key = AVATAR_PREFIX + (normalize(username) || "guest");
+  const storageKey = key("avatar", normalize(username) || "guest");
   try {
-    if (skinId) localStorage.setItem(key, skinId);
-    else localStorage.removeItem(key);
+    if (skinId) localStorage.setItem(storageKey, skinId);
+    else localStorage.removeItem(storageKey);
   } catch {
     /* avatar is cosmetic — never block the game */
   }
@@ -121,25 +118,11 @@ export function signOut() {
 }
 
 export function deleteAccount(username) {
-  const key = normalize(username);
+  const id = normalize(username);
   const db = readDb();
-  delete db.users[key];
+  delete db.users[id];
   writeDb(db);
-  localStorage.removeItem(STATE_PREFIX + key);
-  localStorage.removeItem(AVATAR_PREFIX + key);
-  if (normalize(currentUser()) === key) signOut();
-}
-
-/** Moves pre-accounts progress into the guest profile once, so nobody loses a save. */
-export function migrateLegacySave() {
-  const guestKey = stateKeyFor(null);
-  try {
-    const legacy = localStorage.getItem(LEGACY_STATE_KEY);
-    if (legacy && !localStorage.getItem(guestKey)) {
-      localStorage.setItem(guestKey, legacy);
-      localStorage.removeItem(LEGACY_STATE_KEY);
-    }
-  } catch {
-    /* nothing to migrate */
-  }
+  localStorage.removeItem(stateKeyFor(id));
+  localStorage.removeItem(key("avatar", id));
+  if (normalize(currentUser()) === id) signOut();
 }

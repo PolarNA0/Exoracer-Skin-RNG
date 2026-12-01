@@ -1,5 +1,7 @@
-import { currentUser, signIn, signUp, signOut, deleteAccount, stateKeyFor, migrateLegacySave, getAvatar, setAvatar } from "./account.js";
+import { currentUser, signIn, signUp, signOut, deleteAccount, stateKeyFor, getAvatar, setAvatar } from "./account.js";
 import { submit as submitScore, top as topScores, personalBest } from "./leaderboard.js";
+import { ADMIN_PIN, applyOverrides, clearOverrides, exportOverrides, overrideCount, setOverride } from "./admin.js";
+import { purgeOldData } from "./storage.js";
 
 const RECENT_MAX = 14;
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -18,7 +20,6 @@ const ui = {
   badgeDupe: $("badgeDupe"),
   dupeCount: $("dupeCount"),
   rollBtn: $("rollBtn"),
-  autoBtn: $("autoBtn"),
   soundBtn: $("soundBtn"),
   statRolls: $("statRolls"),
   statUnique: $("statUnique"),
@@ -64,6 +65,18 @@ const ui = {
   avatarDialog: $("avatarDialog"),
   avatarGrid: $("avatarGrid"),
   avatarEmpty: $("avatarEmpty"),
+  adminBtn: $("adminBtn"),
+  adminDialog: $("adminDialog"),
+  adminForm: $("adminForm"),
+  adminSub: $("adminSub"),
+  adminPin: $("adminPin"),
+  adminError: $("adminError"),
+  adminBox: $("adminBox"),
+  adminList: $("adminList"),
+  adminSearch: $("adminSearch"),
+  adminExport: $("adminExport"),
+  adminReset: $("adminReset"),
+  adminNote: $("adminNote"),
 };
 
 let data = null;
@@ -78,11 +91,10 @@ const state = {
   counts: {},
   recent: [],
   rarest: -1,
-  settings: { sound: true, auto: false },
+  settings: { sound: true },
 };
 
 let rolling = false;
-let autoTimer = null;
 let audioCtx = null;
 const tileRefs = new Map();
 
@@ -103,8 +115,6 @@ function load() {
   state.recent = Array.isArray(saved.recent) ? saved.recent.slice(0, RECENT_MAX) : [];
   state.rarest = Number.isInteger(saved.rarest) ? saved.rarest : -1;
   state.settings = { ...state.settings, ...(saved.settings || {}) };
-  // auto-roll is a session control, never resumed on load
-  state.settings.auto = false;
 }
 
 function save() {
@@ -120,7 +130,7 @@ function resetState() {
   state.counts = {};
   state.recent = [];
   state.rarest = -1;
-  state.settings = { sound: true, auto: false };
+  state.settings = { sound: true };
 }
 
 /* --------------------------------- audio --------------------------------- */
@@ -343,6 +353,31 @@ function pushRecent(entry) {
   while (ui.recentStrip.children.length > RECENT_MAX) ui.recentStrip.lastElementChild.remove();
 }
 
+function buildPools() {
+  totalWeight = 0;
+  poolByTier.clear();
+  oddsBySkin.clear();
+  for (const tier of data.tiers) {
+    poolByTier.set(tier.id, []);
+    totalWeight += tier.weight;
+  }
+  for (const skin of data.skins) {
+    const pool = poolByTier.get(skin.tier);
+    if (!pool) throw new Error(`Skin "${skin.name}" references unknown tier "${skin.tier}"`);
+    pool.push(skin);
+  }
+  for (const skin of data.skins) {
+    const tier = tierById.get(skin.tier);
+    oddsBySkin.set(skin.id, tier.weight / totalWeight / poolByTier.get(skin.tier).length);
+  }
+}
+
+function renderFilters() {
+  ui.tierFilters.replaceChildren();
+  buildFilters();
+  updateFilterCounts();
+}
+
 function buildFilters() {
   const makeChip = (label, value, tier) => {
     const chip = document.createElement("button");
@@ -503,17 +538,6 @@ function setToggle(button, on, key) {
   button.setAttribute("aria-pressed", String(on));
   state.settings[key] = on;
   save();
-}
-
-function setAuto(on) {
-  ui.autoBtn.setAttribute("aria-pressed", String(on));
-  state.settings.auto = on;
-  clearInterval(autoTimer);
-  autoTimer = null;
-  if (on) {
-    roll();
-    autoTimer = setInterval(roll, 620);
-  }
 }
 
 function resetCard() {
@@ -738,7 +762,6 @@ function adoptGuestSave(username) {
 }
 
 function applyUser(user) {
-  setAuto(false);
   activeUser = user;
   resetState();
   load();
@@ -751,13 +774,145 @@ function applyUser(user) {
   ui.soundBtn.setAttribute("aria-pressed", String(state.settings.sound));
 }
 
-function bindEvents() {
-  ui.rollBtn.addEventListener("click", () => {
-    roll();
-    if (state.settings.auto) setAuto(true);
-  });
+/* --------------------------------- admin ---------------------------------- */
 
-  ui.autoBtn.addEventListener("click", () => setAuto(!state.settings.auto));
+const ADMIN_FLAG = "exoracer-skin-rng:admin-ok";
+
+function adminUnlocked() {
+  try {
+    return sessionStorage.getItem(ADMIN_FLAG) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function adminNote() {
+  const changed = overrideCount();
+  ui.adminNote.textContent = changed
+    ? `${changed} skin${changed === 1 ? "" : "s"} changed on this device — export to bake them into data/skins.json.`
+    : "No changes yet. Edits affect rolls on this device.";
+}
+
+function refreshOddsDrivenUi() {
+  buildPools();
+  renderFilters();
+  renderStats();
+  rebuildGrid();
+  refreshCollection(null);
+}
+
+function applyRarity(skin, tierId) {
+  setOverride(skin.id, tierId, skin.baseTier);
+  skin.tier = tierId;
+  refreshOddsDrivenUi();
+  adminNote();
+}
+
+function renderAdminList() {
+  const query = ui.adminSearch.value.trim().toLowerCase();
+  const rows = data.skins
+    .filter((skin) => !query || skin.name.toLowerCase().includes(query))
+    .slice()
+    .sort((a, b) => tierIndexById.get(a.tier) - tierIndexById.get(b.tier) || a.name.localeCompare(b.name));
+
+  ui.adminList.replaceChildren(
+    ...rows.map((skin) => {
+      const row = document.createElement("div");
+      row.className = "admin-row";
+
+      const img = document.createElement("img");
+      img.src = skin.image;
+      img.alt = "";
+      img.loading = "lazy";
+
+      const name = document.createElement("span");
+      name.className = "admin-name";
+      name.textContent = skin.name;
+
+      const select = document.createElement("select");
+      select.className = "admin-tier";
+      select.setAttribute("aria-label", `${skin.name} rarity`);
+      for (const tier of data.tiers) {
+        const option = document.createElement("option");
+        option.value = tier.id;
+        option.textContent = tier.name;
+        select.append(option);
+      }
+      select.value = skin.tier;
+      select.style.setProperty("--tier", tierById.get(skin.tier).color);
+      select.addEventListener("change", () => {
+        applyRarity(skin, select.value);
+        select.style.setProperty("--tier", tierById.get(skin.tier).color);
+      });
+
+      row.append(img, name, select);
+      return row;
+    })
+  );
+}
+
+function showAdmin() {
+  ui.adminForm.hidden = true;
+  ui.adminSub.textContent = "Rarity edits apply to rolls on this device.";
+  ui.adminBox.hidden = false;
+  adminNote();
+  renderAdminList();
+}
+
+function openAdmin() {
+  ui.adminError.hidden = true;
+  ui.adminPin.value = "";
+  if (adminUnlocked()) {
+    showAdmin();
+  } else {
+    ui.adminForm.hidden = false;
+    ui.adminBox.hidden = true;
+    ui.adminSub.textContent = "Enter the PIN to edit skin rarities.";
+  }
+  ui.adminDialog.showModal();
+  if (!adminUnlocked()) ui.adminPin.focus();
+}
+
+function downloadOverrides() {
+  const blob = new Blob([exportOverrides()], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "rarity-overrides.json";
+  link.click();
+  URL.revokeObjectURL(url);
+  toast("Overrides exported");
+}
+
+function bindEvents() {
+  ui.rollBtn.addEventListener("click", () => roll());
+
+  ui.adminBtn.addEventListener("click", openAdmin);
+  ui.adminForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (ui.adminPin.value.trim() !== ADMIN_PIN) {
+      ui.adminError.textContent = "Wrong PIN.";
+      ui.adminError.hidden = false;
+      ui.adminPin.select();
+      return;
+    }
+    try {
+      sessionStorage.setItem(ADMIN_FLAG, "1");
+    } catch {
+      /* session flag is a convenience only */
+    }
+    showAdmin();
+  });
+  ui.adminSearch.addEventListener("input", renderAdminList);
+  ui.adminReset.addEventListener("click", () => {
+    clearOverrides();
+    for (const skin of data.skins) skin.tier = skin.baseTier;
+    refreshOddsDrivenUi();
+    renderAdminList();
+    adminNote();
+    toast("Rarities restored");
+  });
+  ui.adminExport.addEventListener("click", downloadOverrides);
 
   ui.soundBtn.addEventListener("click", () => {
     setToggle(ui.soundBtn, !state.settings.sound, "sound");
@@ -776,8 +931,7 @@ function bindEvents() {
   ui.resetBtn.addEventListener("click", () => {
     const who = activeUser ? `${activeUser}'s collection` : "your collection";
     if (!window.confirm(`Reset ${who}, rolls and stats? This cannot be undone.`)) return;
-    setAuto(false);
-    const settings = { ...state.settings, auto: false };
+    const settings = { ...state.settings };
     resetState();
     state.settings = settings;
     save();
@@ -844,7 +998,7 @@ function bindEvents() {
 
   window.addEventListener("keydown", (event) => {
     if (event.code !== "Space" && event.code !== "Enter") return;
-    if (ui.accountDialog.open || ui.boardDialog.open || ui.avatarDialog.open) return;
+    if (ui.accountDialog.open || ui.boardDialog.open || ui.avatarDialog.open || ui.adminDialog.open) return;
     const target = event.target;
     if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "BUTTON" || target.tagName === "TEXTAREA")) return;
     event.preventDefault();
@@ -873,20 +1027,12 @@ async function boot() {
   for (const tier of data.tiers) {
     tierById.set(tier.id, tier);
     tierIndexById.set(tier.id, data.tiers.indexOf(tier));
-    poolByTier.set(tier.id, []);
-    totalWeight += tier.weight;
   }
-  for (const skin of data.skins) {
-    const pool = poolByTier.get(skin.tier);
-    if (!pool) throw new Error(`Skin "${skin.name}" references unknown tier "${skin.tier}"`);
-    pool.push(skin);
-  }
-  for (const skin of data.skins) {
-    const tier = tierById.get(skin.tier);
-    oddsBySkin.set(skin.id, tier.weight / totalWeight / poolByTier.get(skin.tier).length);
-  }
+  for (const skin of data.skins) skin.baseTier = skin.tier;
+  applyOverrides(data.skins, new Set(tierById.keys()));
+  buildPools();
 
-  migrateLegacySave();
+  purgeOldData();
   activeUser = currentUser();
   load();
   buildFilters();
@@ -895,6 +1041,7 @@ async function boot() {
   rebuildGrid();
   refreshCollection(null);
   bindEvents();
+
 
   ui.collTotal.textContent = data.skins.length;
   ui.odds.textContent = `${data.skins.length} skins across ${data.tiers.length} rarities`;

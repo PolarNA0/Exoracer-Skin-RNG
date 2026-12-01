@@ -1,4 +1,6 @@
-const BOARD_KEY = "exoracer-skin-rng:leaderboard:v1";
+import { key } from "./storage.js";
+
+const BOARD_KEY = key("leaderboard");
 const KEEP_DAYS = 30;
 const MAX_ROWS = 400;
 

@@ -27,6 +27,7 @@
     <div class="stat"><dt>Dupes</dt><dd id="statDupes">0</dd></div>
   </dl>
   <div class="topbar-actions">
+    <button class="ghost" id="adminBtn" type="button">Admin</button>
     <button class="ghost" id="boardBtn" type="button">Leaderboard</button>
     <button class="ghost account-btn" id="accountBtn" type="button">
       <img class="avatar" id="accountAvatar" alt="" hidden>
@@ -63,7 +64,6 @@
         <kbd>Space</kbd>
       </button>
       <div class="toggles">
-        <button class="toggle" id="autoBtn" aria-pressed="false">Auto roll</button>
         <button class="toggle" id="soundBtn" aria-pressed="true">Sound</button>
       </div>
     </div>
@@ -165,6 +165,31 @@
   <p class="sheet-sub">Only skins you have unlocked can be your profile picture.</p>
   <div class="avatar-grid" id="avatarGrid"></div>
   <p class="board-empty" id="avatarEmpty" hidden>Nothing unlocked yet — roll a few skins first.</p>
+</dialog>
+
+<dialog class="sheet wide" id="adminDialog" aria-labelledby="adminTitle">
+  <form method="dialog" class="sheet-close"><button type="submit" aria-label="Close">×</button></form>
+  <h2 id="adminTitle">Admin</h2>
+  <p class="sheet-sub" id="adminSub">Enter the PIN to edit skin rarities.</p>
+
+  <form class="auth-form" id="adminForm">
+    <label class="field">
+      <span>PIN</span>
+      <input id="adminPin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required>
+    </label>
+    <p class="form-error" id="adminError" hidden></p>
+    <button class="roll-btn compact" type="submit">Unlock</button>
+  </form>
+
+  <div class="admin-box" id="adminBox" hidden>
+    <div class="admin-bar">
+      <input id="adminSearch" type="search" placeholder="Search skins…" autocomplete="off" aria-label="Search skins">
+      <button class="toggle" id="adminExport" type="button">Export</button>
+      <button class="toggle" id="adminReset" type="button">Reset all</button>
+    </div>
+    <div class="admin-list" id="adminList"></div>
+    <p class="admin-note" id="adminNote"></p>
+  </div>
 </dialog>
 
 <footer>Fan-made RNG tool · Exoracer skins belong to Nyan Studio Games</footer>

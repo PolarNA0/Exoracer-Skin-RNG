@@ -13,12 +13,24 @@ collection, pick any unlocked skin as your profile picture, and compete on the
 leaderboard for the rarest pull of the day and of all time.
 
 Static site, no build step: `index.html`, `styles.css`, `app.js`, `account.js`,
-`leaderboard.js`, `data/skins.json` and `assets/skins/`.
+`leaderboard.js`, `admin.js`, `storage.js`, `data/skins.json` and `assets/skins/`.
 `python3 scripts/build_data.py` rebuilds the skin pool from the source
 spreadsheet and the EWC26 manifest.
 
 Accounts, avatars and the leaderboard are stored in the browser, so they are
 per-device. Passwords are hashed with PBKDF2-SHA256 (150k iterations) before
 being saved.
+
+## Admin
+
+Open **Admin** in the top bar and enter the PIN to edit any skin's rarity. Changes
+are applied to rolls on the current device and saved under
+`exoracer-skin-rng:v4:rarity`. **Export** downloads those changes as
+`rarity-overrides.json` so they can be baked into `data/skins.json`, and
+**Reset all** restores the shipped rarities.
+
+Saves live under a versioned prefix (`exoracer-skin-rng:v4:*`). Bumping
+`DATA_VERSION` in `storage.js` wipes every collection, avatar and leaderboard
+entry while keeping accounts.
 
 Exoracer and its skins belong to Nyan Studio Games. This is an unofficial fan project.
