@@ -26,6 +26,13 @@
     <div class="stat"><dt>Rarest</dt><dd id="statRarest" data-empty="true">—</dd></div>
     <div class="stat"><dt>Dupes</dt><dd id="statDupes">0</dd></div>
   </dl>
+  <div class="topbar-actions">
+    <button class="ghost" id="boardBtn" type="button">Leaderboard</button>
+    <button class="ghost account-btn" id="accountBtn" type="button">
+      <img class="avatar" id="accountAvatar" alt="" hidden>
+      <span id="accountLabel">Log in</span>
+    </button>
+  </div>
 </header>
 
 <main>
@@ -58,7 +65,6 @@
       <div class="toggles">
         <button class="toggle" id="autoBtn" aria-pressed="false">Auto roll</button>
         <button class="toggle" id="soundBtn" aria-pressed="true">Sound</button>
-        <button class="toggle" id="fastBtn" aria-pressed="false">Fast mode</button>
       </div>
     </div>
 
@@ -99,6 +105,67 @@
     </div>
   </section>
 </main>
+
+<dialog class="sheet" id="accountDialog" aria-labelledby="accountTitle">
+  <form method="dialog" class="sheet-close"><button type="submit" aria-label="Close">×</button></form>
+  <h2 id="accountTitle">Log in</h2>
+  <p class="sheet-sub" id="accountSub">Accounts are stored in this browser and keep a separate collection.</p>
+
+  <div class="tabs" id="authTabs" role="tablist">
+    <button class="tab is-active" type="button" data-mode="login" role="tab" aria-selected="true">Log in</button>
+    <button class="tab" type="button" data-mode="signup" role="tab" aria-selected="false">Create account</button>
+  </div>
+
+  <form class="auth-form" id="authForm">
+    <label class="field">
+      <span>Username</span>
+      <input id="authUser" name="username" autocomplete="username" spellcheck="false" maxlength="16" required>
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input id="authPass" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <p class="form-error" id="authError" role="alert" hidden></p>
+    <button class="roll-btn compact" id="authSubmit" type="submit">Log in</button>
+  </form>
+
+  <div class="account-box" id="accountBox" hidden>
+    <div class="profile-head">
+      <img class="avatar avatar-lg" id="profileAvatar" alt="" hidden>
+      <div class="profile-meta">
+        <p class="account-line">Signed in as <b id="accountName">—</b></p>
+        <p class="account-best" id="accountBest"></p>
+      </div>
+    </div>
+    <div class="account-actions">
+      <button class="toggle" id="avatarBtn" type="button">Change avatar</button>
+      <button class="toggle" id="logoutBtn" type="button">Log out</button>
+      <button class="danger" id="deleteAccountBtn" type="button">Delete account</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet wide" id="boardDialog" aria-labelledby="boardTitle">
+  <form method="dialog" class="sheet-close"><button type="submit" aria-label="Close">×</button></form>
+  <h2 id="boardTitle">Leaderboard</h2>
+  <p class="sheet-sub">Rarest pull wins — ties go to whoever pulled it first.</p>
+
+  <div class="tabs" id="boardTabs" role="tablist">
+    <button class="tab is-active" type="button" data-period="today" role="tab" aria-selected="true">Best today</button>
+    <button class="tab" type="button" data-period="all" role="tab" aria-selected="false">Best all time</button>
+  </div>
+
+  <ol class="board" id="boardList"></ol>
+  <p class="board-empty" id="boardEmpty" hidden>Nothing here yet — go roll something.</p>
+</dialog>
+
+<dialog class="sheet wide" id="avatarDialog" aria-labelledby="avatarTitle">
+  <form method="dialog" class="sheet-close"><button type="submit" aria-label="Close">×</button></form>
+  <h2 id="avatarTitle">Pick your avatar</h2>
+  <p class="sheet-sub">Only skins you have unlocked can be your profile picture.</p>
+  <div class="avatar-grid" id="avatarGrid"></div>
+  <p class="board-empty" id="avatarEmpty" hidden>Nothing unlocked yet — roll a few skins first.</p>
+</dialog>
 
 <footer>Fan-made RNG tool · Exoracer skins belong to Nyan Studio Games</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

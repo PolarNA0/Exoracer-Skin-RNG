@@ -1,4 +1,6 @@
-const SAVE_KEY = "exoracer-skin-rng:v2";
+import { currentUser, signIn, signUp, signOut, deleteAccount, stateKeyFor, migrateLegacySave, getAvatar, setAvatar } from "./account.js";
+import { submit as submitScore, top as topScores, personalBest } from "./leaderboard.js";
+
 const RECENT_MAX = 14;
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -18,7 +20,6 @@ const ui = {
   rollBtn: $("rollBtn"),
   autoBtn: $("autoBtn"),
   soundBtn: $("soundBtn"),
-  fastBtn: $("fastBtn"),
   statRolls: $("statRolls"),
   statUnique: $("statUnique"),
   statRarest: $("statRarest"),
@@ -36,6 +37,33 @@ const ui = {
   progressFill: $("progressFill"),
   resetBtn: $("resetBtn"),
   toast: $("toast"),
+  accountBtn: $("accountBtn"),
+  boardBtn: $("boardBtn"),
+  accountDialog: $("accountDialog"),
+  accountTitle: $("accountTitle"),
+  accountSub: $("accountSub"),
+  authTabs: $("authTabs"),
+  authForm: $("authForm"),
+  authUser: $("authUser"),
+  authPass: $("authPass"),
+  authError: $("authError"),
+  authSubmit: $("authSubmit"),
+  accountBox: $("accountBox"),
+  accountName: $("accountName"),
+  accountBest: $("accountBest"),
+  logoutBtn: $("logoutBtn"),
+  deleteAccountBtn: $("deleteAccountBtn"),
+  boardDialog: $("boardDialog"),
+  boardTabs: $("boardTabs"),
+  boardList: $("boardList"),
+  boardEmpty: $("boardEmpty"),
+  accountAvatar: $("accountAvatar"),
+  accountLabel: $("accountLabel"),
+  profileAvatar: $("profileAvatar"),
+  avatarBtn: $("avatarBtn"),
+  avatarDialog: $("avatarDialog"),
+  avatarGrid: $("avatarGrid"),
+  avatarEmpty: $("avatarEmpty"),
 };
 
 let data = null;
@@ -50,7 +78,7 @@ const state = {
   counts: {},
   recent: [],
   rarest: -1,
-  settings: { sound: true, fast: false, auto: false },
+  settings: { sound: true, auto: false },
 };
 
 let rolling = false;
@@ -60,10 +88,12 @@ const tileRefs = new Map();
 
 /* ------------------------------ persistence ------------------------------ */
 
+let activeUser = null;
+
 function load() {
   let saved = null;
   try {
-    saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    saved = JSON.parse(localStorage.getItem(stateKeyFor(activeUser)) || "null");
   } catch {
     saved = null;
   }
@@ -79,10 +109,18 @@ function load() {
 
 function save() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    localStorage.setItem(stateKeyFor(activeUser), JSON.stringify(state));
   } catch {
     /* storage full or blocked — game still works for this session */
   }
+}
+
+function resetState() {
+  state.rolls = 0;
+  state.counts = {};
+  state.recent = [];
+  state.rarest = -1;
+  state.settings = { sound: true, auto: false };
 }
 
 /* --------------------------------- audio --------------------------------- */
@@ -224,7 +262,7 @@ async function roll() {
   state.recent.unshift({ id: skin.id, name: skin.name, tier: tier.id, isNew: previous === 0 });
   state.recent = state.recent.slice(0, RECENT_MAX);
 
-  const instant = state.settings.fast || prefersReduced;
+  const instant = prefersReduced;
   if (!instant) await cycleReel();
 
   showResult(skin, tier, previous === 0, previous + 1, tierIndex, instant);
@@ -235,6 +273,18 @@ async function roll() {
   pushRecent(state.recent[0]);
   refreshCollection(skin.id);
   save();
+
+  submitScore({
+    username: activeUser || "Guest",
+    avatar: getAvatar(activeUser),
+    skinId: skin.id,
+    skinName: skin.name,
+    tierId: tier.id,
+    tierName: tier.name,
+    score: Math.round(1 / oddsBySkin.get(skin.id)),
+    at: Date.now(),
+  });
+  if (ui.boardDialog.open) renderBoard();
 
   ui.rollBtn.disabled = false;
   rolling = false;
@@ -462,8 +512,243 @@ function setAuto(on) {
   autoTimer = null;
   if (on) {
     roll();
-    autoTimer = setInterval(roll, state.settings.fast ? 140 : 620);
+    autoTimer = setInterval(roll, 620);
   }
+}
+
+function resetCard() {
+  ui.card.classList.add("is-idle");
+  ui.card.classList.remove("pop", "shake", "revealed");
+  ui.img.hidden = true;
+  ui.cardIdle.hidden = false;
+  ui.tierChip.textContent = "Ready";
+  ui.skinName.textContent = "Hit roll to start";
+  ui.odds.textContent = `${data.skins.length} skins across ${data.tiers.length} rarities`;
+  ui.badgeNew.hidden = true;
+  ui.badgeDupe.hidden = true;
+}
+
+function showLastRoll() {
+  if (state.rolls === 0 || !state.recent.length) {
+    resetCard();
+    return;
+  }
+  const last = state.recent[0];
+  const skin = data.skins.find((entry) => entry.id === last.id);
+  const tier = tierById.get(last.tier);
+  if (!skin || !tier) {
+    resetCard();
+    return;
+  }
+  showResult(skin, tier, last.isNew, state.counts[skin.id] || 1, tierIndexById.get(tier.id), true);
+}
+
+/* --------------------------- accounts & board UI --------------------------- */
+
+let authMode = "login";
+let boardPeriod = "today";
+
+function avatarSkin(username) {
+  const id = getAvatar(username);
+  return id ? data.skins.find((skin) => skin.id === id) || null : null;
+}
+
+function paintAvatar(img, skin) {
+  if (!skin) {
+    img.hidden = true;
+    img.removeAttribute("src");
+    return;
+  }
+  img.src = skin.image;
+  img.alt = "";
+  img.hidden = false;
+  img.style.setProperty("--tier", tierById.get(skin.tier)?.color || "#2c3448");
+}
+
+function renderAccountButton() {
+  ui.accountLabel.textContent = activeUser || "Log in";
+  ui.accountBtn.classList.toggle("is-in", Boolean(activeUser));
+  paintAvatar(ui.accountAvatar, avatarSkin(activeUser));
+  paintAvatar(ui.profileAvatar, avatarSkin(activeUser));
+}
+
+function openAvatarPicker() {
+  const owned = data.skins
+    .filter((skin) => state.counts[skin.id])
+    .sort((a, b) => tierIndexById.get(b.tier) - tierIndexById.get(a.tier) || a.name.localeCompare(b.name));
+  const chosen = getAvatar(activeUser);
+
+  ui.avatarGrid.replaceChildren(
+    ...owned.map((skin) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "avatar-option";
+      button.title = skin.name;
+      button.style.setProperty("--tier", tierById.get(skin.tier)?.color || "#2c3448");
+      if (skin.id === chosen) button.classList.add("is-active");
+      const img = document.createElement("img");
+      img.src = skin.image;
+      img.alt = skin.name;
+      img.loading = "lazy";
+      button.append(img);
+      button.addEventListener("click", () => {
+        setAvatar(activeUser, skin.id);
+        renderAccountButton();
+        ui.avatarDialog.close();
+        toast(`Avatar set to ${skin.name}`);
+      });
+      return button;
+    })
+  );
+
+  ui.avatarEmpty.hidden = owned.length > 0;
+  ui.avatarDialog.showModal();
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  for (const tab of ui.authTabs.querySelectorAll(".tab")) {
+    const on = tab.dataset.mode === mode;
+    tab.classList.toggle("is-active", on);
+    tab.setAttribute("aria-selected", String(on));
+  }
+  ui.accountTitle.textContent = mode === "login" ? "Log in" : "Create account";
+  ui.authSubmit.textContent = mode === "login" ? "Log in" : "Create account";
+  ui.authPass.autocomplete = mode === "login" ? "current-password" : "new-password";
+  ui.authError.hidden = true;
+}
+
+async function renderAccountBest() {
+  if (!activeUser) {
+    ui.accountBest.textContent = "";
+    return;
+  }
+  const best = await personalBest(activeUser);
+  const parts = [];
+  if (best.today) parts.push(`Today: ${best.today.skinName} (1 in ${best.today.score.toLocaleString("en-US")})`);
+  if (best.all) parts.push(`All time: ${best.all.skinName} (1 in ${best.all.score.toLocaleString("en-US")})`);
+  ui.accountBest.textContent = parts.length ? parts.join(" · ") : "No rolls on the board yet.";
+}
+
+function openAccountDialog() {
+  const signedIn = Boolean(activeUser);
+  renderAccountButton();
+  ui.accountBox.hidden = !signedIn;
+  ui.authForm.hidden = signedIn;
+  ui.authTabs.hidden = signedIn;
+  ui.accountSub.hidden = signedIn;
+  if (signedIn) {
+    ui.accountTitle.textContent = "Your profile";
+    ui.accountName.textContent = activeUser;
+    renderAccountBest();
+  } else {
+    setAuthMode("login");
+    ui.authForm.reset();
+    ui.authUser.value = "";
+  }
+  ui.accountDialog.showModal();
+  if (!signedIn) ui.authUser.focus();
+}
+
+function boardTimeLabel(row) {
+  const date = new Date(row.at);
+  if (boardPeriod === "today") {
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  return date.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
+function makeBoardRow(row, index) {
+  const skin = data.skins.find((entry) => entry.id === row.skinId);
+  const tier = tierById.get(row.tierId);
+  const li = document.createElement("li");
+  li.className = "board-row";
+  if (index < 3) li.classList.add("is-podium");
+  if (row.username.toLowerCase() === String(activeUser || "guest").toLowerCase()) li.classList.add("is-me");
+  if (tier) applyTierVars(li, tier);
+
+  const rank = document.createElement("span");
+  rank.className = "board-rank";
+  rank.textContent = String(index + 1);
+
+  const thumb = document.createElement("span");
+  thumb.className = "board-thumb";
+  if (skin) {
+    const img = document.createElement("img");
+    img.src = skin.image;
+    img.alt = row.skinName;
+    img.loading = "lazy";
+    thumb.append(img);
+  }
+
+  const meta = document.createElement("span");
+  meta.className = "board-meta";
+  const name = document.createElement("span");
+  name.className = "board-skin";
+  name.textContent = row.skinName;
+  const sub = document.createElement("span");
+  sub.className = "board-sub";
+  const rowAvatar = row.avatar ? data.skins.find((entry) => entry.id === row.avatar) : null;
+  if (rowAvatar) {
+    const face = document.createElement("img");
+    face.className = "board-avatar";
+    face.src = rowAvatar.image;
+    face.alt = "";
+    face.loading = "lazy";
+    sub.append(face);
+  }
+  sub.append(`${row.username} · ${row.tierName} · ${boardTimeLabel(row)}`);
+  meta.append(name, sub);
+
+  const score = document.createElement("span");
+  score.className = "board-score";
+  score.textContent = `1 in ${Number(row.score).toLocaleString("en-US")}`;
+
+  li.append(rank, thumb, meta, score);
+  return li;
+}
+
+async function renderBoard() {
+  const rows = await topScores({ period: boardPeriod, limit: 10 });
+  ui.boardList.replaceChildren(...rows.map(makeBoardRow));
+  ui.boardEmpty.hidden = rows.length > 0;
+  ui.boardEmpty.textContent =
+    boardPeriod === "today" ? "Nothing rolled today yet — be the first." : "Nothing here yet — go roll something.";
+}
+
+function setBoardPeriod(period) {
+  boardPeriod = period;
+  for (const tab of ui.boardTabs.querySelectorAll(".tab")) {
+    const on = tab.dataset.period === period;
+    tab.classList.toggle("is-active", on);
+    tab.setAttribute("aria-selected", String(on));
+  }
+  renderBoard();
+}
+
+function adoptGuestSave(username) {
+  try {
+    const target = stateKeyFor(username);
+    if (localStorage.getItem(target)) return;
+    const guest = localStorage.getItem(stateKeyFor(null));
+    if (guest) localStorage.setItem(target, guest);
+  } catch {
+    /* nothing to carry over */
+  }
+}
+
+function applyUser(user) {
+  setAuto(false);
+  activeUser = user;
+  resetState();
+  load();
+  renderAccountButton();
+  renderStats();
+  renderRecent();
+  rebuildGrid();
+  refreshCollection(null);
+  showLastRoll();
+  ui.soundBtn.setAttribute("aria-pressed", String(state.settings.sound));
 }
 
 function bindEvents() {
@@ -479,11 +764,6 @@ function bindEvents() {
     if (state.settings.sound) tone(660, 0.08, "triangle", 0.05);
   });
 
-  ui.fastBtn.addEventListener("click", () => {
-    setToggle(ui.fastBtn, !state.settings.fast, "fast");
-    if (state.settings.auto) setAuto(true);
-  });
-
   ui.clearRecent.addEventListener("click", () => {
     state.recent = [];
     renderRecent();
@@ -494,31 +774,77 @@ function bindEvents() {
   ui.unownedOnly.addEventListener("change", rebuildGrid);
 
   ui.resetBtn.addEventListener("click", () => {
-    if (!window.confirm("Reset your collection, rolls and stats? This cannot be undone.")) return;
+    const who = activeUser ? `${activeUser}'s collection` : "your collection";
+    if (!window.confirm(`Reset ${who}, rolls and stats? This cannot be undone.`)) return;
     setAuto(false);
-    state.rolls = 0;
-    state.counts = {};
-    state.recent = [];
-    state.rarest = -1;
+    const settings = { ...state.settings, auto: false };
+    resetState();
+    state.settings = settings;
     save();
     renderStats();
     renderRecent();
     rebuildGrid();
     refreshCollection(null);
-    ui.card.classList.add("is-idle");
-    ui.card.classList.remove("pop", "shake", "revealed");
-    ui.img.hidden = true;
-    ui.cardIdle.hidden = false;
-    ui.tierChip.textContent = "Ready";
-    ui.skinName.textContent = "Hit roll to start";
-    ui.odds.textContent = `${data.skins.length} skins across ${data.tiers.length} rarities`;
-    ui.badgeNew.hidden = true;
-    ui.badgeDupe.hidden = true;
+    resetCard();
     toast("Save reset");
+  });
+
+  ui.accountBtn.addEventListener("click", openAccountDialog);
+  ui.avatarBtn.addEventListener("click", openAvatarPicker);
+  ui.boardBtn.addEventListener("click", () => {
+    ui.boardDialog.showModal();
+    renderBoard();
+  });
+
+  for (const tab of ui.authTabs.querySelectorAll(".tab")) {
+    tab.addEventListener("click", () => setAuthMode(tab.dataset.mode));
+  }
+  for (const tab of ui.boardTabs.querySelectorAll(".tab")) {
+    tab.addEventListener("click", () => setBoardPeriod(tab.dataset.period));
+  }
+
+  ui.authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    ui.authError.hidden = true;
+    ui.authSubmit.disabled = true;
+    try {
+      let user;
+      if (authMode === "signup") {
+        user = await signUp(ui.authUser.value, ui.authPass.value);
+        adoptGuestSave(user);
+      } else {
+        user = await signIn(ui.authUser.value, ui.authPass.value);
+      }
+      applyUser(user);
+      ui.accountDialog.close();
+      toast(`Signed in as ${user}`);
+    } catch (error) {
+      ui.authError.textContent = error.message;
+      ui.authError.hidden = false;
+    } finally {
+      ui.authSubmit.disabled = false;
+    }
+  });
+
+  ui.logoutBtn.addEventListener("click", () => {
+    signOut();
+    applyUser(null);
+    ui.accountDialog.close();
+    toast("Logged out — back to guest save");
+  });
+
+  ui.deleteAccountBtn.addEventListener("click", () => {
+    if (!activeUser) return;
+    if (!window.confirm(`Delete "${activeUser}" and their collection? This cannot be undone.`)) return;
+    deleteAccount(activeUser);
+    applyUser(null);
+    ui.accountDialog.close();
+    toast("Account deleted");
   });
 
   window.addEventListener("keydown", (event) => {
     if (event.code !== "Space" && event.code !== "Enter") return;
+    if (ui.accountDialog.open || ui.boardDialog.open || ui.avatarDialog.open) return;
     const target = event.target;
     if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "BUTTON" || target.tagName === "TEXTAREA")) return;
     event.preventDefault();
@@ -560,6 +886,8 @@ async function boot() {
     oddsBySkin.set(skin.id, tier.weight / totalWeight / poolByTier.get(skin.tier).length);
   }
 
+  migrateLegacySave();
+  activeUser = currentUser();
   load();
   buildFilters();
   renderStats();
@@ -572,18 +900,9 @@ async function boot() {
   ui.odds.textContent = `${data.skins.length} skins across ${data.tiers.length} rarities`;
 
   ui.soundBtn.setAttribute("aria-pressed", String(state.settings.sound));
-  ui.fastBtn.setAttribute("aria-pressed", String(state.settings.fast));
 
-  if (state.rolls > 0 && state.recent.length) {
-    const last = state.recent[0];
-    const skin = data.skins.find((s) => s.id === last.id);
-    const tier = tierById.get(last.tier);
-    if (skin && tier) {
-      const tierIndex = tierIndexById.get(tier.id);
-      showResult(skin, tier, last.isNew, state.counts[skin.id] || 1, tierIndex, true);
-    }
-  }
-
+  renderAccountButton();
+  showLastRoll();
   preloadImages();
 }
 

@@ -7,7 +7,10 @@ in `localStorage`, and shows per-tier odds.
 
 - `index.html` — markup and control layout
 - `styles.css` — all styling, tier colours come from `--tier` / `--tier-glow` custom properties
-- `app.js` — ES module: data loading, weighted rolls, reveal animation, save/load, collection UI
+- `app.js` — ES module: data loading, weighted rolls, reveal animation, save/load, collection UI,
+  account/leaderboard dialogs and the avatar picker
+- `account.js` — local accounts: PBKDF2-SHA256 password hashing, session, per-user save keys, avatars
+- `leaderboard.js` — daily/all-time board, one row per player per day (rarest pull wins)
 - `data/skins.json` — the single source of truth for rarities and skins
 - `assets/skins/` — locally stored skin images
 - `scripts/fetch_images.py` — downloads any `http(s)` image URLs in `data/skins.json`
@@ -35,11 +38,30 @@ Tier weights 4800 / 3630 / 400 / 25 / 700 give roughly 50% / 38% / 4.2% / 0.3% /
 slug so it stays stable across rebuilds.
 
 Rules enforced at boot: every `tier` in `skins` must exist in `tiers`, and `id`
-must be unique because it is the `localStorage` key for ownership counts. Bump
-`SAVE_KEY` in `app.js` whenever ids changed.
+must be unique because it is the `localStorage` key for ownership counts. Bump the
+save key version in `account.js` (`stateKeyFor`) whenever ids changed.
 
 Tier weights do not have to total 100 — they are normalised. A skin's chance is
 `tier.weight / totalWeight / skinsInTier`, which the UI renders as "1 in N".
+
+## Accounts, avatars and the leaderboard
+
+Everything is client-side and per-device; there is no backend.
+
+- Accounts live in `exoracer-skin-rng:accounts:v1` (`{ users: { <lowercased name>: { salt, hash } } }`).
+  The password hash is PBKDF2-SHA256, 150k iterations, 16-byte random salt, so
+  `crypto.subtle` (https or localhost) is required. This is a profile lock, not
+  real security — anyone with devtools can read or edit the store.
+- Each profile has its own save at `exoracer-skin-rng:state:v3:<name>`; guests use
+  `...:guest`. Signing up copies the guest save across once so nobody loses progress.
+  The pre-accounts key `exoracer-skin-rng:v2` is migrated into the guest profile.
+- Avatars are a skin id at `exoracer-skin-rng:avatar:v1:<name>`. Only unlocked
+  skins can be chosen. Guests can have one too.
+- The board at `exoracer-skin-rng:leaderboard:v1` keeps one row per player per day,
+  scored by the 1-in-N denominator (bigger = rarer). A later, commoner roll never
+  replaces a better one; it only refreshes the avatar. Rows older than 30 days are
+  pruned. It is intentionally written through an async `submit()` / `top()` API so
+  it can be swapped for a real backend without touching the UI.
 
 ## Adding or replacing skins
 
