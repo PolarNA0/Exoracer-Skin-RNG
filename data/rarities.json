@@ -1,0 +1,640 @@
+{
+  "note": "Published rarity config. Every visitor loads this file. Values are relative weights; the game normalises them to 100%.",
+  "skins": {
+    "default": {
+      "oneIn": 2
+    },
+    "red": {
+      "oneIn": 8
+    },
+    "green": {
+      "oneIn": 4
+    },
+    "clown": {
+      "oneIn": 57
+    },
+    "daisy": {
+      "oneIn": 34
+    },
+    "cool_cap": {
+      "oneIn": 44
+    },
+    "party_hat": {
+      "oneIn": 82
+    },
+    "helmet_banana": {
+      "oneIn": 65
+    },
+    "rural_fella": {
+      "oneIn": 30
+    },
+    "builder": {
+      "oneIn": 57
+    },
+    "trapper": {
+      "oneIn": 25
+    },
+    "bad_cap": {
+      "oneIn": 65
+    },
+    "boby": {
+      "oneIn": 43
+    },
+    "alice": {
+      "oneIn": 81
+    },
+    "mark": {
+      "oneIn": 90
+    },
+    "jenny": {
+      "oneIn": 32
+    },
+    "curious_bot": {
+      "oneIn": 4631
+    },
+    "evil_bot": {
+      "oneIn": 1630
+    },
+    "spikes": {
+      "oneIn": 3007
+    },
+    "monk": {
+      "oneIn": 847
+    },
+    "dog": {
+      "oneIn": 4450
+    },
+    "black_dog": {
+      "oneIn": 3476
+    },
+    "peach": {
+      "oneIn": 4892
+    },
+    "bow_tie": {
+      "oneIn": 4228
+    },
+    "ninja": {
+      "oneIn": 1464
+    },
+    "og_white": {
+      "oneIn": 1313
+    },
+    "og_pink": {
+      "oneIn": 1785
+    },
+    "og_purple": {
+      "oneIn": 737
+    },
+    "og_yellow": {
+      "oneIn": 1656
+    },
+    "pirate": {
+      "oneIn": 2898
+    },
+    "parrot": {
+      "oneIn": 2738
+    },
+    "treasure_chest": {
+      "oneIn": 292
+    },
+    "wizard": {
+      "oneIn": 3858
+    },
+    "lab_apprentice": {
+      "oneIn": 2881
+    },
+    "science_adept": {
+      "oneIn": 320
+    },
+    "cat": {
+      "oneIn": 4283
+    },
+    "grey_cat": {
+      "oneIn": 3503
+    },
+    "toaster": {
+      "oneIn": 128
+    },
+    "vampire": {
+      "oneIn": 154
+    },
+    "panda": {
+      "oneIn": 1441
+    },
+    "headset": {
+      "oneIn": 4852
+    },
+    "tea_cup": {
+      "oneIn": 1565
+    },
+    "reindeer": {
+      "oneIn": 2447
+    },
+    "gift_box": {
+      "oneIn": 915
+    },
+    "snowman": {
+      "oneIn": 3495
+    },
+    "elf": {
+      "oneIn": 967
+    },
+    "gingerbread": {
+      "oneIn": 4835
+    },
+    "yeti": {
+      "oneIn": 1588
+    },
+    "lunar_dragon": {
+      "oneIn": 3172
+    },
+    "bandit": {
+      "oneIn": 2005
+    },
+    "leprechaun": {
+      "oneIn": 4389
+    },
+    "bunny_costume": {
+      "oneIn": 4982
+    },
+    "carrot_costume": {
+      "oneIn": 2802
+    },
+    "murica": {
+      "oneIn": 429
+    },
+    "tiger": {
+      "oneIn": 2003
+    },
+    "rabbit": {
+      "oneIn": 1081
+    },
+    "follower": {
+      "oneIn": 4189
+    },
+    "astronaut": {
+      "oneIn": 1872
+    },
+    "dinosaur": {
+      "oneIn": 4647
+    },
+    "cyborg_1": {
+      "oneIn": 1622
+    },
+    "cyborg_2": {
+      "oneIn": 2211
+    },
+    "block": {
+      "oneIn": 4921
+    },
+    "yellow_crown": {
+      "oneIn": 3652
+    },
+    "white_crown": {
+      "oneIn": 4345
+    },
+    "black_crown": {
+      "oneIn": 1163
+    },
+    "anniversary": {
+      "oneIn": 440
+    },
+    "country_fr": {
+      "oneIn": 1444
+    },
+    "country_it": {
+      "oneIn": 2568
+    },
+    "country_gb": {
+      "oneIn": 176
+    },
+    "country_de": {
+      "oneIn": 1331
+    },
+    "country_be": {
+      "oneIn": 1976
+    },
+    "country_us": {
+      "oneIn": 2964
+    },
+    "country_ca": {
+      "oneIn": 4516
+    },
+    "country_cz": {
+      "oneIn": 2901
+    },
+    "country_ch": {
+      "oneIn": 1385
+    },
+    "country_nl": {
+      "oneIn": 3262
+    },
+    "country_gr": {
+      "oneIn": 2752
+    },
+    "country_es": {
+      "oneIn": 205
+    },
+    "country_pl": {
+      "oneIn": 504
+    },
+    "country_no": {
+      "oneIn": 598
+    },
+    "country_au": {
+      "oneIn": 3746
+    },
+    "country_se": {
+      "oneIn": 743
+    },
+    "country_si": {
+      "oneIn": 3279
+    },
+    "country_ro": {
+      "oneIn": 1570
+    },
+    "country_ru": {
+      "oneIn": 195
+    },
+    "country_fi": {
+      "oneIn": 3112
+    },
+    "country_hr": {
+      "oneIn": 1864
+    },
+    "country_il": {
+      "oneIn": 4298
+    },
+    "country_hu": {
+      "oneIn": 1095
+    },
+    "rplace": {
+      "oneIn": 4038
+    },
+    "scuba_diver": {
+      "oneIn": 604
+    },
+    "shark_attack": {
+      "oneIn": 213
+    },
+    "grim_reaper": {
+      "oneIn": 4128
+    },
+    "ghost": {
+      "oneIn": 2768
+    },
+    "festive_lights": {
+      "oneIn": 3547
+    },
+    "nutcracker": {
+      "oneIn": 4604
+    },
+    "shades": {
+      "oneIn": 1751
+    },
+    "laurel": {
+      "oneIn": 3084
+    },
+    "artist": {
+      "oneIn": 1077
+    },
+    "detective": {
+      "oneIn": 4659
+    },
+    "spy": {
+      "oneIn": 1326
+    },
+    "blue_dinosaur": {
+      "oneIn": 755
+    },
+    "cow": {
+      "oneIn": 4154
+    },
+    "whale": {
+      "oneIn": 1451
+    },
+    "king": {
+      "oneIn": 2848
+    },
+    "joker": {
+      "oneIn": 1989
+    },
+    "sushi": {
+      "oneIn": 1765
+    },
+    "fries": {
+      "oneIn": 1439
+    },
+    "bee_costume": {
+      "oneIn": 1433
+    },
+    "narwhal": {
+      "oneIn": 2461
+    },
+    "orca": {
+      "oneIn": 1329
+    },
+    "wolf": {
+      "oneIn": 4500
+    },
+    "eliminated": {
+      "oneIn": 842
+    },
+    "steampunk": {
+      "oneIn": 4356
+    },
+    "alfie": {
+      "oneIn": 127
+    },
+    "anniversary_2": {
+      "oneIn": 1300
+    },
+    "burger": {
+      "oneIn": 126
+    },
+    "fairy": {
+      "oneIn": 4163
+    },
+    "firefighter": {
+      "oneIn": 1614
+    },
+    "monkey": {
+      "oneIn": 885
+    },
+    "ramen": {
+      "oneIn": 2264
+    },
+    "alien": {
+      "oneIn": 4238
+    },
+    "cardboard_box": {
+      "oneIn": 3427
+    },
+    "graffiti": {
+      "oneIn": 641
+    },
+    "mecha": {
+      "oneIn": 3875
+    },
+    "mummy": {
+      "oneIn": 3513
+    },
+    "jailbreak": {
+      "oneIn": 1590
+    },
+    "polar_bear": {
+      "oneIn": 2092
+    },
+    "hamster": {
+      "oneIn": 1609
+    },
+    "burglar": {
+      "oneIn": 323
+    },
+    "cowboy": {
+      "oneIn": 3154
+    },
+    "green_cocoa": {
+      "oneIn": 2807
+    },
+    "red_cocoa": {
+      "oneIn": 1541
+    },
+    "pig": {
+      "oneIn": 3333
+    },
+    "buffalo": {
+      "oneIn": 1556
+    },
+    "apple": {
+      "oneIn": 1558
+    },
+    "pineapple": {
+      "oneIn": 4782
+    },
+    "security_bot": {
+      "oneIn": 7785
+    },
+    "green_spikes": {
+      "oneIn": 8372
+    },
+    "demon": {
+      "oneIn": 7122
+    },
+    "siren": {
+      "oneIn": 8659
+    },
+    "mad_scientist": {
+      "oneIn": 6019
+    },
+    "cubix": {
+      "oneIn": 8932
+    },
+    "pumpkin": {
+      "oneIn": 6692
+    },
+    "white_demon": {
+      "oneIn": 7102
+    },
+    "edm": {
+      "oneIn": 7833
+    },
+    "top_hat": {
+      "oneIn": 6710
+    },
+    "cyborg_3": {
+      "oneIn": 6331
+    },
+    "shape": {
+      "oneIn": 5492
+    },
+    "popcorn": {
+      "oneIn": 5277
+    },
+    "unicorn": {
+      "oneIn": 7636
+    },
+    "fossil": {
+      "oneIn": 6886
+    },
+    "angel": {
+      "oneIn": 8045
+    },
+    "devil": {
+      "oneIn": 5798
+    },
+    "stinger": {
+      "oneIn": 7572
+    },
+    "banana": {
+      "oneIn": 7544
+    },
+    "firefox": {
+      "oneIn": 10000,
+      "displayOneIn": 1000000
+    },
+    "icefox": {
+      "oneIn": 10000,
+      "displayOneIn": 1000000
+    },
+    "ewc26-42ktrophygang": {
+      "oneIn": 771
+    },
+    "ewc26-52emp": {
+      "oneIn": 957
+    },
+    "ewc26-ambiem": {
+      "oneIn": 619
+    },
+    "ewc26-andromeda": {
+      "oneIn": 669
+    },
+    "ewc26-anis-don-demina": {
+      "oneIn": 790
+    },
+    "ewc26-bananillow": {
+      "oneIn": 649
+    },
+    "ewc26-batman-underwear": {
+      "oneIn": 564
+    },
+    "ewc26-bdg": {
+      "oneIn": 775
+    },
+    "ewc26-bob": {
+      "oneIn": 761
+    },
+    "ewc26-born-free": {
+      "oneIn": 855
+    },
+    "ewc26-bubensahne": {
+      "oneIn": 894
+    },
+    "ewc26-chrome-hearts": {
+      "oneIn": 843
+    },
+    "ewc26-drip-too-hard": {
+      "oneIn": 956
+    },
+    "ewc26-durr": {
+      "oneIn": 908
+    },
+    "ewc26-faxxianz": {
+      "oneIn": 530
+    },
+    "ewc26-frostpike": {
+      "oneIn": 633
+    },
+    "ewc26-fzbe": {
+      "oneIn": 897
+    },
+    "ewc26-glitch-frogs": {
+      "oneIn": 718
+    },
+    "ewc26-haha-hmm": {
+      "oneIn": 522
+    },
+    "ewc26-horsies": {
+      "oneIn": 686
+    },
+    "ewc26-hyperdrive": {
+      "oneIn": 909
+    },
+    "ewc26-icedrifters-de": {
+      "oneIn": 764
+    },
+    "ewc26-im-bad": {
+      "oneIn": 774
+    },
+    "ewc26-krabe": {
+      "oneIn": 793
+    },
+    "ewc26-late-but-great": {
+      "oneIn": 555
+    },
+    "ewc26-med-bros": {
+      "oneIn": 822
+    },
+    "ewc26-meowmeloen": {
+      "oneIn": 888
+    },
+    "ewc26-narrow": {
+      "oneIn": 534
+    },
+    "ewc26-nbd-never-what": {
+      "oneIn": 579
+    },
+    "ewc26-ne1": {
+      "oneIn": 690
+    },
+    "ewc26-no-clue": {
+      "oneIn": 950
+    },
+    "ewc26-olise": {
+      "oneIn": 862
+    },
+    "ewc26-poutine": {
+      "oneIn": 825
+    },
+    "ewc26-pritty-ep1c": {
+      "oneIn": 518
+    },
+    "ewc26-psw": {
+      "oneIn": 640
+    },
+    "ewc26-purple-swag": {
+      "oneIn": 882
+    },
+    "ewc26-questionmark": {
+      "oneIn": 727
+    },
+    "ewc26-real-slovenia-team-w": {
+      "oneIn": 851
+    },
+    "ewc26-reprise": {
+      "oneIn": 688
+    },
+    "ewc26-skill-issue": {
+      "oneIn": 705
+    },
+    "ewc26-spookydragon": {
+      "oneIn": 657
+    },
+    "ewc26-strike": {
+      "oneIn": 729
+    },
+    "ewc26-svenk-ok": {
+      "oneIn": 812
+    },
+    "ewc26-team-egorpro": {
+      "oneIn": 635
+    },
+    "ewc26-team-vanguard": {
+      "oneIn": 659
+    },
+    "ewc26-the-banana-boys": {
+      "oneIn": 877
+    },
+    "ewc26-the-french-baguettes": {
+      "oneIn": 752
+    },
+    "ewc26-the-green-gang": {
+      "oneIn": 745
+    },
+    "ewc26-the-maroonders": {
+      "oneIn": 525
+    },
+    "ewc26-the-saints": {
+      "oneIn": 635
+    },
+    "ewc26-tiagoonlix": {
+      "oneIn": 728
+    },
+    "ewc26-titans-of-asgard": {
+      "oneIn": 515
+    },
+    "ewc26-trans-rights": {
+      "oneIn": 612
+    }
+  }
+}

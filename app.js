@@ -89,6 +89,7 @@ let tierChanceById = new Map();
 let skinPool = [];
 let poolTotal = 0;
 let rarityOverrides = {};
+let publishedRarities = {};
 const adminInputs = new Map();
 
 const state = {
@@ -189,7 +190,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function formatOneIn(p) {
   if (!p || p <= 0) return "—";
-  return `1 in ${Math.round(1 / p).toLocaleString("en-US")}`;
+  return formatOneInValue(1 / p);
+}
+
+function formatOneInValue(n) {
+  if (!n || n <= 0) return "—";
+  return `1 in ${Math.round(n).toLocaleString("en-US")}`;
 }
 
 function applyTierVars(node, tier) {
@@ -256,7 +262,7 @@ function showResult(skin, tier, isNew, count, tierIndex, instant) {
   ui.tierChip.textContent = tier.name;
   ui.skinName.textContent = skin.name;
   currentSkin = skin;
-  ui.odds.textContent = `${formatOneIn(oddsBySkin.get(skin.id))} chance · ${count} owned`;
+  ui.odds.textContent = `${formatOneInValue(displayOneIn(skin))} chance · ${count} owned`;
 
   ui.badgeNew.hidden = !isNew;
   ui.badgeDupe.hidden = isNew;
@@ -305,7 +311,7 @@ async function roll() {
     skinName: skin.name,
     tierId: tier.id,
     tierName: tier.name,
-    score: Math.round(1 / oddsBySkin.get(skin.id)),
+    score: displayOneIn(skin),
     at: Date.now(),
   });
   if (ui.boardDialog.open) renderBoard();
@@ -397,18 +403,21 @@ function buildPools() {
   const pinned = new Map();
   let pinnedMass = 0;
   for (const skin of data.skins) {
-    const oneIn = rarityOverrides[skin.id]?.oneIn;
+    const oneIn = overrideFor(skin.id).oneIn;
     if (!Number.isFinite(oneIn) || oneIn <= 0) continue;
     pinned.set(skin.id, 1 / oneIn);
     pinnedMass += 1 / oneIn;
   }
-  const scale = pinnedMass > PINNED_MASS_CAP ? PINNED_MASS_CAP / pinnedMass : 1;
-  const remaining = Math.max(0, 1 - pinnedMass * scale);
-
   let shareTotal = 0;
   for (const skin of data.skins) {
     if (!pinned.has(skin.id)) shareTotal += tierShare(skin);
   }
+
+  // With unpinned skins left, keep some mass for them; if every skin is pinned
+  // the table just normalises to 1 instead of reserving a share nobody uses.
+  const cap = shareTotal > 0 ? PINNED_MASS_CAP : 1;
+  const scale = pinnedMass > cap ? cap / pinnedMass : 1;
+  const remaining = Math.max(0, 1 - pinnedMass * scale);
 
   for (const skin of data.skins) {
     const p = pinned.has(skin.id)
@@ -839,10 +848,15 @@ function adminUnlocked() {
 }
 
 function adminNote() {
-  const changed = countOverrides(rarityOverrides);
-  ui.adminNote.textContent = changed
-    ? `${changed} skin${changed === 1 ? "" : "s"} changed on this device — export to bake them into data/skins.json.`
-    : "No changes yet. Type a 1-in-N number or pick a tier; edits affect rolls on this device.";
+  const local = countOverrides(rarityOverrides);
+  const published = Object.keys(publishedRarities).length;
+  if (local) {
+    ui.adminNote.textContent = `${local} unpublished change${local === 1 ? "" : "s"} on this device — export data/rarities.json and commit it to apply them for everyone.`;
+  } else if (published) {
+    ui.adminNote.textContent = `${published} skin${published === 1 ? "" : "s"} set in the published config (data/rarities.json) — these apply to all players.`;
+  } else {
+    ui.adminNote.textContent = "No published overrides. Type a 1-in-N number or pick a tier.";
+  }
 }
 
 function refreshOddsDrivenUi() {
@@ -853,20 +867,49 @@ function refreshOddsDrivenUi() {
   refreshCollection(null);
   if (currentSkin) {
     const owned = state.counts[currentSkin.id] || 0;
-    ui.odds.textContent = `${formatOneIn(oddsBySkin.get(currentSkin.id))} chance · ${owned} owned`;
+    ui.odds.textContent = `${formatOneInValue(displayOneIn(currentSkin))} chance · ${owned} owned`;
+  }
+}
+
+function overrideFor(skinId) {
+  const local = rarityOverrides[skinId];
+  if (local && Object.keys(local).length) return local;
+  return publishedRarities[skinId] || {};
+}
+
+function realOneIn(skin) {
+  const p = oddsBySkin.get(skin.id);
+  return p > 0 ? Math.round(1 / p) : 0;
+}
+
+/** What players are shown: the authored number, or the exact odds if unauthored. */
+function displayOneIn(skin) {
+  const entry = overrideFor(skin.id);
+  const shown = entry.displayOneIn || entry.oneIn;
+  return Number.isFinite(shown) && shown > 0 ? shown : realOneIn(skin);
+}
+
+async function loadPublishedRarities() {
+  try {
+    const response = await fetch("data/rarities.json", { cache: "no-store" });
+    if (!response.ok) return {};
+    const parsed = await response.json();
+    return parsed && typeof parsed.skins === "object" && parsed.skins ? parsed.skins : {};
+  } catch {
+    return {};
   }
 }
 
 function applyTierOverrides() {
   for (const skin of data.skins) {
-    const tierId = rarityOverrides[skin.id]?.tier;
+    const tierId = overrideFor(skin.id).tier;
     skin.tier = tierId && tierById.has(tierId) ? tierId : skin.baseTier;
   }
 }
 
 function effectiveOneIn(skin) {
-  const p = oddsBySkin.get(skin.id);
-  return p > 0 ? Math.round(1 / p) : null;
+  const configured = overrideFor(skin.id).oneIn;
+  return Number.isFinite(configured) && configured > 0 ? configured : realOneIn(skin);
 }
 
 function paintTierSelect(select, skin) {
@@ -953,6 +996,10 @@ function renderAdminList() {
       odds.setAttribute("aria-label", `${skin.name} odds, 1 in N`);
       odds.title = "1 in N — leave empty to use the tier odds";
       paintOddsInput(odds, skin);
+      const real = realOneIn(skin);
+      if (real && Math.abs(real - effectiveOneIn(skin)) / real > 0.02) {
+        odds.title = `Rolls at 1 in ${real.toLocaleString("en-US")} after normalising ${data.skins.length} skins; players see 1 in ${displayOneIn(skin).toLocaleString("en-US")}`;
+      }
       odds.addEventListener("change", () => {
         const value = Math.round(Number(odds.value));
         setSkinOdds(skin, Number.isFinite(value) && value > 0 ? value : null);
@@ -997,7 +1044,14 @@ function openAdmin() {
 }
 
 function downloadOverrides() {
-  const blob = new Blob([exportOverrides(rarityOverrides)], { type: "application/json" });
+  const ids = new Set([...Object.keys(publishedRarities), ...Object.keys(rarityOverrides)]);
+  const skins = {};
+  for (const id of ids) {
+    const entry = overrideFor(id);
+    if (Object.keys(entry).length) skins[id] = entry;
+  }
+  const payload = { note: "Published rarity config. Every visitor loads this file.", skins };
+  const blob = new Blob([exportOverrides(payload)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -1156,6 +1210,7 @@ async function boot() {
     skinById.set(skin.id, skin);
   }
   rarityOverrides = loadOverrides();
+  publishedRarities = await loadPublishedRarities();
   applyTierOverrides();
   buildPools();
 

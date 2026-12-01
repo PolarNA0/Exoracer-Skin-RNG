@@ -13,7 +13,9 @@ in `localStorage`, and shows per-tier odds.
 - `storage.js` — `DATA_VERSION`, key prefixing (`key(...)`) and purge of older-version keys
 - `admin.js` — admin PIN, rarity overrides (`exoracer-skin-rng:v4:rarity`) and export
 - `leaderboard.js` — daily/all-time board, one row per player per day (rarest pull wins)
-- `data/skins.json` — the single source of truth for rarities and skins
+- `data/skins.json` — skins, tier membership and weights
+- `data/rarities.json` — published per-skin `oneIn` overrides, loaded by every visitor
+- `scripts/build_rarities.py` — regenerates `data/rarities.json` from tier ranges
 - `assets/skins/` — locally stored skin images
 - `scripts/fetch_images.py` — downloads any `http(s)` image URLs in `data/skins.json`
   into `assets/skins/` and rewrites the paths to local files
@@ -49,6 +51,13 @@ save key version in `account.js` (`stateKeyFor`) whenever ids changed.
 
 Tier weights do not have to total 100 — they are normalised. By default a skin's
 chance is `tier.weight / totalWeight / skinsInTier`, which the UI renders as "1 in N".
+
+`data/rarities.json` holds `{ skins: { id: { oneIn, displayOneIn? } } }`. `oneIn` is
+the number players are shown; `displayOneIn` (used by the two legendaries) shows a
+different number than the odds. Because the authored numbers do not sum to 1, the
+engine scales the whole table by a single factor, so the displayed numbers keep their
+relative rarity but are slightly optimistic — e.g. Blue is shown as 1 in 2 and lands
+about 37% of the time.
 
 `buildPools()` builds a flat per-skin table (`skinPool`, `oddsBySkin`) rather than
 picking a tier first. Skins with a pinned `oneIn` keep exactly that chance; the rest
@@ -89,8 +98,9 @@ searchable list of all 211 skins. Each row has a tier dropdown and a `1 in N` fi
 - Either edit calls `buildPools()` + `refreshOddsDrivenUi()` and rewrites the other
   rows' readouts, because pinning one skin shifts every other skin slightly.
 
-`Export` downloads the override map for baking into `data/skins.json`; `Reset all`
-clears the store, restores `skin.baseTier` and rebuilds.
+`Export` downloads a full `data/rarities.json` (published entries merged with local
+edits) — commit it to change the game for everyone; there is no runtime write path
+because Pages is static. `Reset all` clears local edits and restores `skin.baseTier`.
 
 Overrides are per-device only — they are not published by `data/skins.json`, so a
 rarity that should apply to everyone must be committed to the data file itself.
