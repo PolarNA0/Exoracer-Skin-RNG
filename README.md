@@ -23,11 +23,13 @@ being saved.
 
 ## Admin
 
-Open **Admin** in the top bar and enter the PIN to edit any skin's rarity. Changes
-are applied to rolls on the current device and saved under
-`exoracer-skin-rng:v4:rarity`. **Export** downloads those changes as
-`rarity-overrides.json` so they can be baked into `data/skins.json`, and
-**Reset all** restores the shipped rarities.
+Open **Admin** in the top bar and enter the PIN to edit any skin. Each row shows
+the skin's tier and its live odds as **1 in N**, and you can change either: type a
+number to pin that exact chance, or pick a different tier to use that tier's odds.
+Pinned odds win over the tier, and the remaining skins are renormalised so the total
+is always 100%. Changes apply to rolls on the current device and are saved under
+`exoracer-skin-rng:v4:rarity`. **Export** downloads them as `rarity-overrides.json`
+for baking into `data/skins.json`, and **Reset all** restores the shipped values.
 
 Saves live under a versioned prefix (`exoracer-skin-rng:v4:*`). Bumping
 `DATA_VERSION` in `storage.js` wipes every collection, avatar and leaderboard

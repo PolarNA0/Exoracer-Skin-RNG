@@ -4,6 +4,7 @@ export const ADMIN_PIN = "6741";
 
 const OVERRIDES_KEY = key("rarity");
 
+/** Overrides are `{ [skinId]: { tier?: string, oneIn?: number } }`. */
 export function loadOverrides() {
   try {
     const parsed = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}");
@@ -13,45 +14,28 @@ export function loadOverrides() {
   }
 }
 
-function writeOverrides(map) {
+export function saveOverrides(map) {
+  const clean = {};
+  for (const [id, entry] of Object.entries(map)) {
+    if (!entry || typeof entry !== "object") continue;
+    const next = {};
+    if (typeof entry.tier === "string") next.tier = entry.tier;
+    if (Number.isFinite(entry.oneIn) && entry.oneIn > 0) next.oneIn = Math.round(entry.oneIn);
+    if (Object.keys(next).length) clean[id] = next;
+  }
   try {
-    if (Object.keys(map).length) localStorage.setItem(OVERRIDES_KEY, JSON.stringify(map));
+    if (Object.keys(clean).length) localStorage.setItem(OVERRIDES_KEY, JSON.stringify(clean));
     else localStorage.removeItem(OVERRIDES_KEY);
   } catch {
     /* storage blocked — overrides last for this session only */
   }
+  return clean;
 }
 
-/** Stores a rarity change, dropping it when it matches the skin's shipped tier. */
-export function setOverride(skinId, tierId, baseTierId) {
-  const map = loadOverrides();
-  if (tierId === baseTierId) delete map[skinId];
-  else map[skinId] = tierId;
-  writeOverrides(map);
-  return map;
+export function countOverrides(map) {
+  return Object.keys(map).length;
 }
 
-export function clearOverrides() {
-  writeOverrides({});
-}
-
-/** Rewrites `skin.tier` from stored overrides; unknown tiers are ignored. */
-export function applyOverrides(skins, tierIds) {
-  const map = loadOverrides();
-  let applied = 0;
-  for (const skin of skins) {
-    const override = map[skin.id];
-    if (!override || !tierIds.has(override)) continue;
-    skin.tier = override;
-    applied += 1;
-  }
-  return applied;
-}
-
-export function overrideCount() {
-  return Object.keys(loadOverrides()).length;
-}
-
-export function exportOverrides() {
-  return JSON.stringify(loadOverrides(), null, 2);
+export function exportOverrides(map) {
+  return JSON.stringify(map, null, 2);
 }

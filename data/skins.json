@@ -16,6 +16,13 @@
       "glow": "rgba(77,159,255,.55)"
     },
     {
+      "id": "ewc26",
+      "name": "EWC26",
+      "weight": 700,
+      "color": "#00e5c0",
+      "glow": "rgba(0,229,192,.6)"
+    },
+    {
       "id": "epic",
       "name": "Epic",
       "weight": 400,
@@ -28,13 +35,6 @@
       "weight": 25,
       "color": "#ffb300",
       "glow": "rgba(255,179,0,.65)"
-    },
-    {
-      "id": "ewc26",
-      "name": "EWC26",
-      "weight": 700,
-      "color": "#00e5c0",
-      "glow": "rgba(0,229,192,.6)"
     }
   ],
   "skins": [

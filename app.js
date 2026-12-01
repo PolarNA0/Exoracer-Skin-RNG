@@ -1,6 +1,6 @@
 import { currentUser, signIn, signUp, signOut, deleteAccount, stateKeyFor, getAvatar, setAvatar } from "./account.js";
 import { submit as submitScore, top as topScores, personalBest } from "./leaderboard.js";
-import { ADMIN_PIN, applyOverrides, clearOverrides, exportOverrides, overrideCount, setOverride } from "./admin.js";
+import { ADMIN_PIN, countOverrides, exportOverrides, loadOverrides, saveOverrides } from "./admin.js";
 import { purgeOldData } from "./storage.js";
 
 const RECENT_MAX = 14;
@@ -83,8 +83,13 @@ let data = null;
 let tierById = new Map();
 let tierIndexById = new Map();
 let poolByTier = new Map();
-let totalWeight = 0;
+const skinById = new Map();
 let oddsBySkin = new Map();
+let tierChanceById = new Map();
+let skinPool = [];
+let poolTotal = 0;
+let rarityOverrides = {};
+const adminInputs = new Map();
 
 const state = {
   rolls: 0,
@@ -95,6 +100,7 @@ const state = {
 };
 
 let rolling = false;
+let currentSkin = null;
 let audioCtx = null;
 const tileRefs = new Map();
 
@@ -114,6 +120,13 @@ function load() {
   state.counts = saved.counts && typeof saved.counts === "object" ? saved.counts : {};
   state.recent = Array.isArray(saved.recent) ? saved.recent.slice(0, RECENT_MAX) : [];
   state.rarest = Number.isInteger(saved.rarest) ? saved.rarest : -1;
+  const order = data.tiers.map((tier) => tier.id);
+  if (Array.isArray(saved.tierOrder) && saved.tierOrder.join("|") !== order.join("|")) {
+    const previousId = saved.tierOrder[state.rarest];
+    const moved = previousId ? tierIndexById.get(previousId) : undefined;
+    if (typeof moved === "number") state.rarest = moved;
+  }
+  state.tierOrder = order;
   state.settings = { ...state.settings, ...(saved.settings || {}) };
 }
 
@@ -184,13 +197,14 @@ function applyTierVars(node, tier) {
   node.style.setProperty("--tier-glow", tier.glow);
 }
 
-function pickTier() {
-  let roll = Math.random() * totalWeight;
-  for (const tier of data.tiers) {
-    roll -= tier.weight;
-    if (roll <= 0) return tier;
+function pickSkin() {
+  if (!skinPool.length) return data.skins[0];
+  let roll = Math.random() * poolTotal;
+  for (const entry of skinPool) {
+    roll -= entry.p;
+    if (roll <= 0) return entry.skin;
   }
-  return data.tiers[data.tiers.length - 1];
+  return skinPool[skinPool.length - 1].skin;
 }
 
 /* --------------------------------- rolling -------------------------------- */
@@ -241,6 +255,7 @@ function showResult(skin, tier, isNew, count, tierIndex, instant) {
 
   ui.tierChip.textContent = tier.name;
   ui.skinName.textContent = skin.name;
+  currentSkin = skin;
   ui.odds.textContent = `${formatOneIn(oddsBySkin.get(skin.id))} chance · ${count} owned`;
 
   ui.badgeNew.hidden = !isNew;
@@ -260,10 +275,9 @@ async function roll() {
   rolling = true;
   ui.rollBtn.disabled = true;
 
-  const tier = pickTier();
+  const skin = pickSkin();
+  const tier = tierById.get(skin.tier);
   const tierIndex = tierIndexById.get(tier.id);
-  const pool = poolByTier.get(tier.id);
-  const skin = pool[Math.floor(Math.random() * pool.length)];
 
   const previous = state.counts[skin.id] || 0;
   state.counts[skin.id] = previous + 1;
@@ -353,22 +367,60 @@ function pushRecent(entry) {
   while (ui.recentStrip.children.length > RECENT_MAX) ui.recentStrip.lastElementChild.remove();
 }
 
+const PINNED_MASS_CAP = 0.9;
+
+function tierShare(skin) {
+  return tierById.get(skin.tier).weight / poolByTier.get(skin.tier).length;
+}
+
+/**
+ * Per-skin probability table. Skins pinned to a "1 in N" value keep that chance;
+ * the rest split whatever probability is left in proportion to their tier weight.
+ */
 function buildPools() {
-  totalWeight = 0;
   poolByTier.clear();
   oddsBySkin.clear();
+  tierChanceById.clear();
+  skinPool = [];
+  poolTotal = 0;
+
   for (const tier of data.tiers) {
     poolByTier.set(tier.id, []);
-    totalWeight += tier.weight;
+    tierChanceById.set(tier.id, 0);
   }
   for (const skin of data.skins) {
     const pool = poolByTier.get(skin.tier);
     if (!pool) throw new Error(`Skin "${skin.name}" references unknown tier "${skin.tier}"`);
     pool.push(skin);
   }
+
+  const pinned = new Map();
+  let pinnedMass = 0;
   for (const skin of data.skins) {
-    const tier = tierById.get(skin.tier);
-    oddsBySkin.set(skin.id, tier.weight / totalWeight / poolByTier.get(skin.tier).length);
+    const oneIn = rarityOverrides[skin.id]?.oneIn;
+    if (!Number.isFinite(oneIn) || oneIn <= 0) continue;
+    pinned.set(skin.id, 1 / oneIn);
+    pinnedMass += 1 / oneIn;
+  }
+  const scale = pinnedMass > PINNED_MASS_CAP ? PINNED_MASS_CAP / pinnedMass : 1;
+  const remaining = Math.max(0, 1 - pinnedMass * scale);
+
+  let shareTotal = 0;
+  for (const skin of data.skins) {
+    if (!pinned.has(skin.id)) shareTotal += tierShare(skin);
+  }
+
+  for (const skin of data.skins) {
+    const p = pinned.has(skin.id)
+      ? pinned.get(skin.id) * scale
+      : shareTotal > 0
+        ? (remaining * tierShare(skin)) / shareTotal
+        : 0;
+    if (!(p > 0)) continue;
+    oddsBySkin.set(skin.id, p);
+    skinPool.push({ skin, p });
+    poolTotal += p;
+    tierChanceById.set(skin.tier, tierChanceById.get(skin.tier) + p);
   }
 }
 
@@ -391,7 +443,7 @@ function buildFilters() {
       dot.className = "dot";
       chip.append(dot);
       const pool = poolByTier.get(tier.id);
-      const tierChance = tier.weight / totalWeight;
+      const tierChance = tierChanceById.get(tier.id) || 0;
       chip.title = `${tier.name}: ${(tierChance * 100).toFixed(2)}% of rolls · ${formatOneIn(tierChance / pool.length)} per skin`;
     }
     const text = document.createElement("span");
@@ -787,10 +839,10 @@ function adminUnlocked() {
 }
 
 function adminNote() {
-  const changed = overrideCount();
+  const changed = countOverrides(rarityOverrides);
   ui.adminNote.textContent = changed
     ? `${changed} skin${changed === 1 ? "" : "s"} changed on this device — export to bake them into data/skins.json.`
-    : "No changes yet. Edits affect rolls on this device.";
+    : "No changes yet. Type a 1-in-N number or pick a tier; edits affect rolls on this device.";
 }
 
 function refreshOddsDrivenUi() {
@@ -799,13 +851,59 @@ function refreshOddsDrivenUi() {
   renderStats();
   rebuildGrid();
   refreshCollection(null);
+  if (currentSkin) {
+    const owned = state.counts[currentSkin.id] || 0;
+    ui.odds.textContent = `${formatOneIn(oddsBySkin.get(currentSkin.id))} chance · ${owned} owned`;
+  }
 }
 
-function applyRarity(skin, tierId) {
-  setOverride(skin.id, tierId, skin.baseTier);
-  skin.tier = tierId;
+function applyTierOverrides() {
+  for (const skin of data.skins) {
+    const tierId = rarityOverrides[skin.id]?.tier;
+    skin.tier = tierId && tierById.has(tierId) ? tierId : skin.baseTier;
+  }
+}
+
+function effectiveOneIn(skin) {
+  const p = oddsBySkin.get(skin.id);
+  return p > 0 ? Math.round(1 / p) : null;
+}
+
+function paintTierSelect(select, skin) {
+  select.style.setProperty("--tier", tierById.get(skin.tier).color);
+}
+
+function paintOddsInput(input, skin) {
+  input.classList.toggle("is-pinned", Boolean(rarityOverrides[skin.id]?.oneIn));
+}
+
+function refreshAdminValues() {
+  for (const [skinId, input] of adminInputs) {
+    if (document.activeElement === input) continue;
+    const value = effectiveOneIn(skinById.get(skinId));
+    input.value = value ? String(value) : "";
+    input.classList.toggle("is-pinned", Boolean(rarityOverrides[skinId]?.oneIn));
+  }
+}
+
+function commitOverrides(skinId, patch) {
+  const next = { ...(rarityOverrides[skinId] || {}), ...patch };
+  for (const [field, value] of Object.entries(patch)) {
+    if (value === null || value === undefined) delete next[field];
+  }
+  rarityOverrides = saveOverrides({ ...rarityOverrides, [skinId]: next });
   refreshOddsDrivenUi();
   adminNote();
+  refreshAdminValues();
+}
+
+function setSkinTier(skin, tierId) {
+  skin.tier = tierId;
+  commitOverrides(skin.id, { tier: tierId === skin.baseTier ? null : tierId, oneIn: null });
+}
+
+function setSkinOdds(skin, oneIn) {
+  commitOverrides(skin.id, { oneIn: Number.isFinite(oneIn) && oneIn > 0 ? oneIn : null });
 }
 
 function renderAdminList() {
@@ -814,6 +912,8 @@ function renderAdminList() {
     .filter((skin) => !query || skin.name.toLowerCase().includes(query))
     .slice()
     .sort((a, b) => tierIndexById.get(a.tier) - tierIndexById.get(b.tier) || a.name.localeCompare(b.name));
+
+  adminInputs.clear();
 
   ui.adminList.replaceChildren(
     ...rows.map((skin) => {
@@ -831,7 +931,7 @@ function renderAdminList() {
 
       const select = document.createElement("select");
       select.className = "admin-tier";
-      select.setAttribute("aria-label", `${skin.name} rarity`);
+      select.setAttribute("aria-label", `${skin.name} tier`);
       for (const tier of data.tiers) {
         const option = document.createElement("option");
         option.value = tier.id;
@@ -839,16 +939,39 @@ function renderAdminList() {
         select.append(option);
       }
       select.value = skin.tier;
-      select.style.setProperty("--tier", tierById.get(skin.tier).color);
+      paintTierSelect(select, skin);
       select.addEventListener("change", () => {
-        applyRarity(skin, select.value);
-        select.style.setProperty("--tier", tierById.get(skin.tier).color);
+        setSkinTier(skin, select.value);
+        paintTierSelect(select, skin);
       });
 
-      row.append(img, name, select);
+      const odds = document.createElement("input");
+      odds.type = "number";
+      odds.min = "1";
+      odds.step = "1";
+      odds.className = "admin-odds";
+      odds.setAttribute("aria-label", `${skin.name} odds, 1 in N`);
+      odds.title = "1 in N — leave empty to use the tier odds";
+      paintOddsInput(odds, skin);
+      odds.addEventListener("change", () => {
+        const value = Math.round(Number(odds.value));
+        setSkinOdds(skin, Number.isFinite(value) && value > 0 ? value : null);
+        paintOddsInput(odds, skin);
+      });
+
+      const oddsWrap = document.createElement("label");
+      oddsWrap.className = "admin-odds-wrap";
+      const oddsPrefix = document.createElement("span");
+      oddsPrefix.textContent = "1 in";
+      oddsWrap.append(oddsPrefix, odds);
+
+      adminInputs.set(skin.id, odds);
+      row.append(img, name, select, oddsWrap);
       return row;
     })
   );
+
+  refreshAdminValues();
 }
 
 function showAdmin() {
@@ -874,7 +997,7 @@ function openAdmin() {
 }
 
 function downloadOverrides() {
-  const blob = new Blob([exportOverrides()], { type: "application/json" });
+  const blob = new Blob([exportOverrides(rarityOverrides)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -905,8 +1028,8 @@ function bindEvents() {
   });
   ui.adminSearch.addEventListener("input", renderAdminList);
   ui.adminReset.addEventListener("click", () => {
-    clearOverrides();
-    for (const skin of data.skins) skin.tier = skin.baseTier;
+    rarityOverrides = saveOverrides({});
+    applyTierOverrides();
     refreshOddsDrivenUi();
     renderAdminList();
     adminNote();
@@ -1028,8 +1151,12 @@ async function boot() {
     tierById.set(tier.id, tier);
     tierIndexById.set(tier.id, data.tiers.indexOf(tier));
   }
-  for (const skin of data.skins) skin.baseTier = skin.tier;
-  applyOverrides(data.skins, new Set(tierById.keys()));
+  for (const skin of data.skins) {
+    skin.baseTier = skin.tier;
+    skinById.set(skin.id, skin);
+  }
+  rarityOverrides = loadOverrides();
+  applyTierOverrides();
   buildPools();
 
   purgeOldData();

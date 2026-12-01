@@ -28,9 +28,9 @@ DATA_FILE = "data/skins.json"
 TIERS = [
     {"id": "common", "name": "Common", "weight": 4800, "color": "#8b93a7", "glow": "rgba(139,147,167,.45)"},
     {"id": "rare", "name": "Rare", "weight": 3630, "color": "#4d9fff", "glow": "rgba(77,159,255,.55)"},
+    {"id": "ewc26", "name": "EWC26", "weight": 700, "color": "#00e5c0", "glow": "rgba(0,229,192,.6)"},
     {"id": "epic", "name": "Epic", "weight": 400, "color": "#b46bff", "glow": "rgba(180,107,255,.6)"},
     {"id": "legendary", "name": "Legendary", "weight": 25, "color": "#ffb300", "glow": "rgba(255,179,0,.65)"},
-    {"id": "ewc26", "name": "EWC26", "weight": 700, "color": "#00e5c0", "glow": "rgba(0,229,192,.6)"},
 ]
 
 SHEET_TIERS = {"COMMON": "common", "RARE": "rare", "EPIC": "epic", "LEGENDARY": "legendary"}

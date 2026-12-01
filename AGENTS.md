@@ -34,6 +34,10 @@ in `localStorage`, and shows per-tier odds.
 }
 ```
 
+Tier order is `common, rare, ewc26, epic, legendary` — EWC26 sits between Rare and
+Epic on purpose. It drives chip order, admin sorting and `tierIndexById`; saves carry
+`tierOrder` so a reorder remaps the stored `rarest` index instead of corrupting it.
+
 Current pool: 211 skins — Common 16, Rare 121, Epic 19, Legendary 2, EWC26 53.
 Tier weights 4800 / 3630 / 400 / 25 / 700 give roughly 50% / 38% / 4.2% / 0.3% /
 7.3% of rolls, or 1 in 32 / 318 / 454 / 764 / 723 per skin. `id` is the upstream
@@ -43,8 +47,14 @@ Rules enforced at boot: every `tier` in `skins` must exist in `tiers`, and `id`
 must be unique because it is the `localStorage` key for ownership counts. Bump the
 save key version in `account.js` (`stateKeyFor`) whenever ids changed.
 
-Tier weights do not have to total 100 — they are normalised. A skin's chance is
-`tier.weight / totalWeight / skinsInTier`, which the UI renders as "1 in N".
+Tier weights do not have to total 100 — they are normalised. By default a skin's
+chance is `tier.weight / totalWeight / skinsInTier`, which the UI renders as "1 in N".
+
+`buildPools()` builds a flat per-skin table (`skinPool`, `oddsBySkin`) rather than
+picking a tier first. Skins with a pinned `oneIn` keep exactly that chance; the rest
+split `1 - pinnedMass` in proportion to their tier share, so the table always sums to
+1. Pins above 90% of the roll mass are scaled down (`PINNED_MASS_CAP`) instead of
+starving everything else. With no pins the result is identical to the old formula.
 
 ## Accounts, avatars and the leaderboard
 Everything is client-side and per-device; there is no backend.
@@ -70,11 +80,17 @@ Everything is client-side and per-device; there is no backend.
 ## Admin
 
 `Admin` in the top bar opens a PIN gate (`ADMIN_PIN` in `admin.js`, `6741`), then a
-searchable list of all 211 skins with a rarity dropdown each. A change calls
-`setOverride(id, tier, baseTier)` (writes only real changes), rebuilds the tier pools
-with `buildPools()` and re-renders filters, stats, grid and the current card.
-`Export` downloads `rarity-overrides.json` for baking into `data/skins.json`;
-`Reset all` clears the store and restores `skin.baseTier`.
+searchable list of all 211 skins. Each row has a tier dropdown and a `1 in N` field.
+
+- The field is prefilled with the skin's *effective* odds, so it doubles as a readout.
+  Typing a number pins that chance (`{ oneIn }`); clearing it unpins.
+- Changing the tier sets `{ tier }` and clears any pin, since the pin would otherwise
+  shadow the new tier's odds.
+- Either edit calls `buildPools()` + `refreshOddsDrivenUi()` and rewrites the other
+  rows' readouts, because pinning one skin shifts every other skin slightly.
+
+`Export` downloads the override map for baking into `data/skins.json`; `Reset all`
+clears the store, restores `skin.baseTier` and rebuilds.
 
 Overrides are per-device only — they are not published by `data/skins.json`, so a
 rarity that should apply to everyone must be committed to the data file itself.
