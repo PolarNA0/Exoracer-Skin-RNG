@@ -1,4 +1,4 @@
-const SAVE_KEY = "exoracer-skin-rng:v1";
+const SAVE_KEY = "exoracer-skin-rng:v2";
 const RECENT_MAX = 14;
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -73,6 +73,8 @@ function load() {
   state.recent = Array.isArray(saved.recent) ? saved.recent.slice(0, RECENT_MAX) : [];
   state.rarest = Number.isInteger(saved.rarest) ? saved.rarest : -1;
   state.settings = { ...state.settings, ...(saved.settings || {}) };
+  // auto-roll is a session control, never resumed on load
+  state.settings.auto = false;
 }
 
 function save() {
@@ -199,8 +201,8 @@ function showResult(skin, tier, isNew, count, tierIndex, instant) {
 
   if (!instant) {
     void ui.card.offsetWidth;
-    ui.card.classList.add(tierIndex >= 5 ? "shake" : "pop", "revealed");
-    if (tierIndex >= 3) burst(tier, 14 + tierIndex * 8);
+    ui.card.classList.add(tierIndex >= 3 ? "shake" : "pop", "revealed");
+    if (tierIndex >= 2) burst(tier, 14 + tierIndex * 8);
   }
   playReveal(tierIndex);
 }
@@ -227,10 +229,10 @@ async function roll() {
 
   showResult(skin, tier, previous === 0, previous + 1, tierIndex, instant);
 
-  if (tierIndex >= 5) toast(`${tier.name} pull: ${skin.name}!`);
+  if (tierIndex >= 3) toast(`${tier.name} pull: ${skin.name}!`);
 
   renderStats();
-  renderRecent();
+  pushRecent(state.recent[0]);
   refreshCollection(skin.id);
   save();
 
@@ -258,6 +260,21 @@ function renderStats() {
   }
 }
 
+function makePull(entry, animate) {
+  const skin = data.skins.find((s) => s.id === entry.id);
+  const tier = tierById.get(entry.tier);
+  const node = document.createElement("div");
+  node.className = `pull${entry.isNew ? " is-new" : ""}${animate ? " is-fresh" : ""}`;
+  applyTierVars(node, tier);
+  node.title = `${entry.name} · ${tier.name}`;
+  const img = document.createElement("img");
+  img.src = skin.image;
+  img.alt = entry.name;
+  img.loading = "lazy";
+  node.append(img);
+  return node;
+}
+
 function renderRecent() {
   ui.recentStrip.replaceChildren();
   if (!state.recent.length) {
@@ -267,20 +284,13 @@ function renderRecent() {
     ui.recentStrip.append(p);
     return;
   }
-  for (const entry of state.recent) {
-    const skin = data.skins.find((s) => s.id === entry.id);
-    const tier = tierById.get(entry.tier);
-    const node = document.createElement("div");
-    node.className = `pull${entry.isNew ? " is-new" : ""}`;
-    applyTierVars(node, tier);
-    node.title = `${entry.name} · ${tier.name}`;
-    const img = document.createElement("img");
-    img.src = skin.image;
-    img.alt = entry.name;
-    img.loading = "lazy";
-    node.append(img);
-    ui.recentStrip.append(node);
-  }
+  for (const entry of state.recent) ui.recentStrip.append(makePull(entry, false));
+}
+
+function pushRecent(entry) {
+  if (ui.recentStrip.querySelector(".empty")) ui.recentStrip.replaceChildren();
+  ui.recentStrip.prepend(makePull(entry, true));
+  while (ui.recentStrip.children.length > RECENT_MAX) ui.recentStrip.lastElementChild.remove();
 }
 
 function buildFilters() {
@@ -295,6 +305,9 @@ function buildFilters() {
       const dot = document.createElement("span");
       dot.className = "dot";
       chip.append(dot);
+      const pool = poolByTier.get(tier.id);
+      const tierChance = tier.weight / totalWeight;
+      chip.title = `${tier.name}: ${(tierChance * 100).toFixed(2)}% of rolls · ${formatOneIn(tierChance / pool.length)} per skin`;
     }
     const text = document.createElement("span");
     text.textContent = label;
@@ -443,7 +456,8 @@ function setToggle(button, on, key) {
 }
 
 function setAuto(on) {
-  setToggle(ui.autoBtn, on, "auto");
+  ui.autoBtn.setAttribute("aria-pressed", String(on));
+  state.settings.auto = on;
   clearInterval(autoTimer);
   autoTimer = null;
   if (on) {
@@ -559,7 +573,6 @@ async function boot() {
 
   ui.soundBtn.setAttribute("aria-pressed", String(state.settings.sound));
   ui.fastBtn.setAttribute("aria-pressed", String(state.settings.fast));
-  if (state.settings.auto) setAuto(true);
 
   if (state.rolls > 0 && state.recent.length) {
     const last = state.recent[0];

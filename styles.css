@@ -426,8 +426,9 @@ main {
   display: grid;
   place-items: center;
   position: relative;
-  animation: pullIn 0.35s ease-out;
 }
+
+.pull.is-fresh { animation: pullIn 0.35s ease-out; }
 
 .pull img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .pull.is-new::after {

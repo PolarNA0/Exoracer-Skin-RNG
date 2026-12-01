@@ -4,803 +4,1305 @@
     {
       "id": "common",
       "name": "Common",
-      "weight": 44.0,
+      "weight": 4800,
       "color": "#8b93a7",
       "glow": "rgba(139,147,167,.45)"
     },
     {
-      "id": "uncommon",
-      "name": "Uncommon",
-      "weight": 26.0,
-      "color": "#3ddc84",
-      "glow": "rgba(61,220,132,.5)"
-    },
-    {
       "id": "rare",
       "name": "Rare",
-      "weight": 16.0,
+      "weight": 3630,
       "color": "#4d9fff",
       "glow": "rgba(77,159,255,.55)"
     },
     {
       "id": "epic",
       "name": "Epic",
-      "weight": 9.0,
+      "weight": 400,
       "color": "#b46bff",
       "glow": "rgba(180,107,255,.6)"
     },
     {
       "id": "legendary",
       "name": "Legendary",
-      "weight": 4.0,
+      "weight": 25,
       "color": "#ffb300",
       "glow": "rgba(255,179,0,.65)"
     },
     {
-      "id": "mythic",
-      "name": "Mythic",
-      "weight": 0.9,
-      "color": "#ff4d6d",
-      "glow": "rgba(255,77,109,.7)"
-    },
-    {
-      "id": "secret",
-      "name": "Secret",
-      "weight": 0.1,
-      "color": "#00ffd5",
-      "glow": "rgba(0,255,213,.75)"
+      "id": "ewc26",
+      "name": "EWC26",
+      "weight": 700,
+      "color": "#00e5c0",
+      "glow": "rgba(0,229,192,.6)"
     }
   ],
   "skins": [
     {
-      "id": "skin-001",
-      "name": "Skin 01",
+      "id": "default",
+      "name": "Blue",
       "tier": "common",
-      "image": "assets/skins/skin-01.png"
+      "image": "assets/skins/default.png"
     },
     {
-      "id": "skin-002",
-      "name": "Skin 02",
+      "id": "red",
+      "name": "Red",
       "tier": "common",
-      "image": "assets/skins/skin-02.png"
+      "image": "assets/skins/red.png"
     },
     {
-      "id": "skin-003",
-      "name": "Skin 03",
+      "id": "green",
+      "name": "Green",
       "tier": "common",
-      "image": "assets/skins/skin-03.png"
+      "image": "assets/skins/green.png"
     },
     {
-      "id": "skin-004",
-      "name": "Skin 04",
+      "id": "clown",
+      "name": "Clown",
       "tier": "common",
-      "image": "assets/skins/skin-04.png"
+      "image": "assets/skins/clown.png"
     },
     {
-      "id": "skin-005",
-      "name": "Skin 05",
+      "id": "daisy",
+      "name": "Daisy",
       "tier": "common",
-      "image": "assets/skins/skin-05.png"
+      "image": "assets/skins/daisy.png"
     },
     {
-      "id": "skin-006",
-      "name": "Skin 06",
+      "id": "cool_cap",
+      "name": "Cool cap",
       "tier": "common",
-      "image": "assets/skins/skin-06.png"
+      "image": "assets/skins/cool_cap.png"
     },
     {
-      "id": "skin-007",
-      "name": "Skin 07",
+      "id": "party_hat",
+      "name": "Party hat",
       "tier": "common",
-      "image": "assets/skins/skin-07.png"
+      "image": "assets/skins/party_hat.png"
     },
     {
-      "id": "skin-008",
-      "name": "Skin 08",
+      "id": "helmet_banana",
+      "name": "Helmet banana",
       "tier": "common",
-      "image": "assets/skins/skin-08.png"
+      "image": "assets/skins/helmet_banana.png"
     },
     {
-      "id": "skin-009",
-      "name": "Skin 09",
+      "id": "rural_fella",
+      "name": "Rural fella",
       "tier": "common",
-      "image": "assets/skins/skin-09.png"
+      "image": "assets/skins/rural_fella.png"
     },
     {
-      "id": "skin-010",
-      "name": "Skin 10",
+      "id": "builder",
+      "name": "Builder",
       "tier": "common",
-      "image": "assets/skins/skin-10.png"
+      "image": "assets/skins/builder.png"
     },
     {
-      "id": "skin-011",
-      "name": "Skin 11",
+      "id": "trapper",
+      "name": "Trapper",
       "tier": "common",
-      "image": "assets/skins/skin-100.png"
+      "image": "assets/skins/trapper.png"
     },
     {
-      "id": "skin-012",
-      "name": "Skin 12",
+      "id": "bad_cap",
+      "name": "Bad cap",
       "tier": "common",
-      "image": "assets/skins/skin-101.png"
+      "image": "assets/skins/bad_cap.png"
     },
     {
-      "id": "skin-013",
-      "name": "Skin 13",
+      "id": "boby",
+      "name": "Boby",
       "tier": "common",
-      "image": "assets/skins/skin-102.png"
+      "image": "assets/skins/boby.png"
     },
     {
-      "id": "skin-014",
-      "name": "Skin 14",
+      "id": "alice",
+      "name": "Alice",
       "tier": "common",
-      "image": "assets/skins/skin-103.png"
+      "image": "assets/skins/alice.png"
     },
     {
-      "id": "skin-015",
-      "name": "Skin 15",
+      "id": "mark",
+      "name": "Mark",
       "tier": "common",
-      "image": "assets/skins/skin-104.png"
+      "image": "assets/skins/mark.png"
     },
     {
-      "id": "skin-016",
-      "name": "Skin 16",
+      "id": "jenny",
+      "name": "Jenny",
       "tier": "common",
-      "image": "assets/skins/skin-105.png"
+      "image": "assets/skins/jenny.png"
     },
     {
-      "id": "skin-017",
-      "name": "Skin 17",
-      "tier": "common",
-      "image": "assets/skins/skin-106.png"
-    },
-    {
-      "id": "skin-018",
-      "name": "Skin 18",
-      "tier": "common",
-      "image": "assets/skins/skin-107.png"
-    },
-    {
-      "id": "skin-019",
-      "name": "Skin 19",
-      "tier": "common",
-      "image": "assets/skins/skin-108.png"
-    },
-    {
-      "id": "skin-020",
-      "name": "Skin 20",
-      "tier": "common",
-      "image": "assets/skins/skin-109.png"
-    },
-    {
-      "id": "skin-021",
-      "name": "Skin 21",
-      "tier": "common",
-      "image": "assets/skins/skin-11.png"
-    },
-    {
-      "id": "skin-022",
-      "name": "Skin 22",
-      "tier": "common",
-      "image": "assets/skins/skin-110.png"
-    },
-    {
-      "id": "skin-023",
-      "name": "Skin 23",
-      "tier": "common",
-      "image": "assets/skins/skin-111.png"
-    },
-    {
-      "id": "skin-024",
-      "name": "Skin 24",
-      "tier": "common",
-      "image": "assets/skins/skin-112.png"
-    },
-    {
-      "id": "skin-025",
-      "name": "Skin 25",
-      "tier": "common",
-      "image": "assets/skins/skin-113.png"
-    },
-    {
-      "id": "skin-026",
-      "name": "Skin 26",
-      "tier": "common",
-      "image": "assets/skins/skin-114.png"
-    },
-    {
-      "id": "skin-027",
-      "name": "Skin 27",
-      "tier": "common",
-      "image": "assets/skins/skin-115.png"
-    },
-    {
-      "id": "skin-028",
-      "name": "Skin 28",
-      "tier": "common",
-      "image": "assets/skins/skin-116.png"
-    },
-    {
-      "id": "skin-029",
-      "name": "Skin 29",
-      "tier": "common",
-      "image": "assets/skins/skin-117.png"
-    },
-    {
-      "id": "skin-030",
-      "name": "Skin 30",
-      "tier": "common",
-      "image": "assets/skins/skin-118.png"
-    },
-    {
-      "id": "skin-031",
-      "name": "Skin 31",
-      "tier": "common",
-      "image": "assets/skins/skin-119.png"
-    },
-    {
-      "id": "skin-032",
-      "name": "Skin 32",
-      "tier": "common",
-      "image": "assets/skins/skin-12.png"
-    },
-    {
-      "id": "skin-033",
-      "name": "Skin 33",
-      "tier": "common",
-      "image": "assets/skins/skin-120.png"
-    },
-    {
-      "id": "skin-034",
-      "name": "Skin 34",
-      "tier": "common",
-      "image": "assets/skins/skin-121.png"
-    },
-    {
-      "id": "skin-035",
-      "name": "Skin 35",
-      "tier": "common",
-      "image": "assets/skins/skin-122.png"
-    },
-    {
-      "id": "skin-036",
-      "name": "Skin 36",
-      "tier": "common",
-      "image": "assets/skins/skin-123.png"
-    },
-    {
-      "id": "skin-037",
-      "name": "Skin 37",
-      "tier": "common",
-      "image": "assets/skins/skin-124.png"
-    },
-    {
-      "id": "skin-038",
-      "name": "Skin 38",
-      "tier": "common",
-      "image": "assets/skins/skin-125.png"
-    },
-    {
-      "id": "skin-039",
-      "name": "Skin 39",
-      "tier": "common",
-      "image": "assets/skins/skin-13.png"
-    },
-    {
-      "id": "skin-040",
-      "name": "Skin 40",
-      "tier": "common",
-      "image": "assets/skins/skin-14.png"
-    },
-    {
-      "id": "skin-041",
-      "name": "Skin 41",
-      "tier": "common",
-      "image": "assets/skins/skin-15.png"
-    },
-    {
-      "id": "skin-042",
-      "name": "Skin 42",
-      "tier": "common",
-      "image": "assets/skins/skin-16.png"
-    },
-    {
-      "id": "skin-043",
-      "name": "Skin 43",
-      "tier": "common",
-      "image": "assets/skins/skin-17.png"
-    },
-    {
-      "id": "skin-044",
-      "name": "Skin 44",
-      "tier": "common",
-      "image": "assets/skins/skin-18.png"
-    },
-    {
-      "id": "skin-045",
-      "name": "Skin 45",
-      "tier": "common",
-      "image": "assets/skins/skin-19.png"
-    },
-    {
-      "id": "skin-046",
-      "name": "Skin 46",
-      "tier": "common",
-      "image": "assets/skins/skin-20.png"
-    },
-    {
-      "id": "skin-047",
-      "name": "Skin 47",
-      "tier": "common",
-      "image": "assets/skins/skin-21.png"
-    },
-    {
-      "id": "skin-048",
-      "name": "Skin 48",
-      "tier": "common",
-      "image": "assets/skins/skin-22.png"
-    },
-    {
-      "id": "skin-049",
-      "name": "Skin 49",
-      "tier": "common",
-      "image": "assets/skins/skin-23.png"
-    },
-    {
-      "id": "skin-050",
-      "name": "Skin 50",
-      "tier": "common",
-      "image": "assets/skins/skin-24.png"
-    },
-    {
-      "id": "skin-051",
-      "name": "Skin 51",
-      "tier": "common",
-      "image": "assets/skins/skin-25.png"
-    },
-    {
-      "id": "skin-052",
-      "name": "Skin 52",
-      "tier": "common",
-      "image": "assets/skins/skin-26.png"
-    },
-    {
-      "id": "skin-053",
-      "name": "Skin 53",
-      "tier": "common",
-      "image": "assets/skins/skin-27.png"
-    },
-    {
-      "id": "skin-054",
-      "name": "Skin 54",
-      "tier": "common",
-      "image": "assets/skins/skin-28.png"
-    },
-    {
-      "id": "skin-055",
-      "name": "Skin 55",
-      "tier": "common",
-      "image": "assets/skins/skin-29.png"
-    },
-    {
-      "id": "skin-056",
-      "name": "Skin 56",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-30.png"
-    },
-    {
-      "id": "skin-057",
-      "name": "Skin 57",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-31.png"
-    },
-    {
-      "id": "skin-058",
-      "name": "Skin 58",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-32.png"
-    },
-    {
-      "id": "skin-059",
-      "name": "Skin 59",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-33.png"
-    },
-    {
-      "id": "skin-060",
-      "name": "Skin 60",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-34.png"
-    },
-    {
-      "id": "skin-061",
-      "name": "Skin 61",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-35.png"
-    },
-    {
-      "id": "skin-062",
-      "name": "Skin 62",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-36.png"
-    },
-    {
-      "id": "skin-063",
-      "name": "Skin 63",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-37.png"
-    },
-    {
-      "id": "skin-064",
-      "name": "Skin 64",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-38.png"
-    },
-    {
-      "id": "skin-065",
-      "name": "Skin 65",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-39.png"
-    },
-    {
-      "id": "skin-066",
-      "name": "Skin 66",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-40.png"
-    },
-    {
-      "id": "skin-067",
-      "name": "Skin 67",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-41.png"
-    },
-    {
-      "id": "skin-068",
-      "name": "Skin 68",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-42.png"
-    },
-    {
-      "id": "skin-069",
-      "name": "Skin 69",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-43.png"
-    },
-    {
-      "id": "skin-070",
-      "name": "Skin 70",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-44.png"
-    },
-    {
-      "id": "skin-071",
-      "name": "Skin 71",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-45.png"
-    },
-    {
-      "id": "skin-072",
-      "name": "Skin 72",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-46.png"
-    },
-    {
-      "id": "skin-073",
-      "name": "Skin 73",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-47.png"
-    },
-    {
-      "id": "skin-074",
-      "name": "Skin 74",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-48.png"
-    },
-    {
-      "id": "skin-075",
-      "name": "Skin 75",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-49.png"
-    },
-    {
-      "id": "skin-076",
-      "name": "Skin 76",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-50.png"
-    },
-    {
-      "id": "skin-077",
-      "name": "Skin 77",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-51.png"
-    },
-    {
-      "id": "skin-078",
-      "name": "Skin 78",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-52.png"
-    },
-    {
-      "id": "skin-079",
-      "name": "Skin 79",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-53.png"
-    },
-    {
-      "id": "skin-080",
-      "name": "Skin 80",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-54.png"
-    },
-    {
-      "id": "skin-081",
-      "name": "Skin 81",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-55.png"
-    },
-    {
-      "id": "skin-082",
-      "name": "Skin 82",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-56.png"
-    },
-    {
-      "id": "skin-083",
-      "name": "Skin 83",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-57.png"
-    },
-    {
-      "id": "skin-084",
-      "name": "Skin 84",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-58.png"
-    },
-    {
-      "id": "skin-085",
-      "name": "Skin 85",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-59.png"
-    },
-    {
-      "id": "skin-086",
-      "name": "Skin 86",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-60.png"
-    },
-    {
-      "id": "skin-087",
-      "name": "Skin 87",
-      "tier": "uncommon",
-      "image": "assets/skins/skin-61.png"
-    },
-    {
-      "id": "skin-088",
-      "name": "Skin 88",
+      "id": "curious_bot",
+      "name": "Curious bot",
       "tier": "rare",
-      "image": "assets/skins/skin-62.png"
+      "image": "assets/skins/curious_bot.png"
     },
     {
-      "id": "skin-089",
-      "name": "Skin 89",
+      "id": "evil_bot",
+      "name": "Evil bot",
       "tier": "rare",
-      "image": "assets/skins/skin-63.png"
+      "image": "assets/skins/evil_bot.png"
     },
     {
-      "id": "skin-090",
-      "name": "Skin 90",
+      "id": "spikes",
+      "name": "Spikes",
       "tier": "rare",
-      "image": "assets/skins/skin-64.png"
+      "image": "assets/skins/spikes.png"
     },
     {
-      "id": "skin-091",
-      "name": "Skin 91",
+      "id": "monk",
+      "name": "Monk",
       "tier": "rare",
-      "image": "assets/skins/skin-65.png"
+      "image": "assets/skins/monk.png"
     },
     {
-      "id": "skin-092",
-      "name": "Skin 92",
+      "id": "dog",
+      "name": "Dog",
       "tier": "rare",
-      "image": "assets/skins/skin-66.png"
+      "image": "assets/skins/dog.png"
     },
     {
-      "id": "skin-093",
-      "name": "Skin 93",
+      "id": "black_dog",
+      "name": "Black dog",
       "tier": "rare",
-      "image": "assets/skins/skin-67.png"
+      "image": "assets/skins/black_dog.png"
     },
     {
-      "id": "skin-094",
-      "name": "Skin 94",
+      "id": "peach",
+      "name": "Peach",
       "tier": "rare",
-      "image": "assets/skins/skin-68.png"
+      "image": "assets/skins/peach.png"
     },
     {
-      "id": "skin-095",
-      "name": "Skin 95",
+      "id": "bow_tie",
+      "name": "Bow tie",
       "tier": "rare",
-      "image": "assets/skins/skin-69.png"
+      "image": "assets/skins/bow_tie.png"
     },
     {
-      "id": "skin-096",
-      "name": "Skin 96",
+      "id": "ninja",
+      "name": "Ninja",
       "tier": "rare",
-      "image": "assets/skins/skin-70.png"
+      "image": "assets/skins/ninja.png"
     },
     {
-      "id": "skin-097",
-      "name": "Skin 97",
+      "id": "og_white",
+      "name": "OG white",
       "tier": "rare",
-      "image": "assets/skins/skin-71.png"
+      "image": "assets/skins/og_white.png"
     },
     {
-      "id": "skin-098",
-      "name": "Skin 98",
+      "id": "og_pink",
+      "name": "OG pink",
       "tier": "rare",
-      "image": "assets/skins/skin-72.png"
+      "image": "assets/skins/og_pink.png"
     },
     {
-      "id": "skin-099",
-      "name": "Skin 99",
+      "id": "og_purple",
+      "name": "OG purple",
       "tier": "rare",
-      "image": "assets/skins/skin-73.png"
+      "image": "assets/skins/og_purple.png"
     },
     {
-      "id": "skin-100",
-      "name": "Skin 100",
+      "id": "og_yellow",
+      "name": "OG yellow",
       "tier": "rare",
-      "image": "assets/skins/skin-74.png"
+      "image": "assets/skins/og_yellow.png"
     },
     {
-      "id": "skin-101",
-      "name": "Skin 101",
+      "id": "pirate",
+      "name": "Pirate",
       "tier": "rare",
-      "image": "assets/skins/skin-75.png"
+      "image": "assets/skins/pirate.png"
     },
     {
-      "id": "skin-102",
-      "name": "Skin 102",
+      "id": "parrot",
+      "name": "Parrot",
       "tier": "rare",
-      "image": "assets/skins/skin-76.png"
+      "image": "assets/skins/parrot.png"
     },
     {
-      "id": "skin-103",
-      "name": "Skin 103",
+      "id": "treasure_chest",
+      "name": "Treasure chest",
       "tier": "rare",
-      "image": "assets/skins/skin-77.png"
+      "image": "assets/skins/treasure_chest.png"
     },
     {
-      "id": "skin-104",
-      "name": "Skin 104",
+      "id": "wizard",
+      "name": "Wizard",
       "tier": "rare",
-      "image": "assets/skins/skin-78.png"
+      "image": "assets/skins/wizard.png"
     },
     {
-      "id": "skin-105",
-      "name": "Skin 105",
+      "id": "lab_apprentice",
+      "name": "Lab apprentice",
       "tier": "rare",
-      "image": "assets/skins/skin-79.png"
+      "image": "assets/skins/lab_apprentice.png"
     },
     {
-      "id": "skin-106",
-      "name": "Skin 106",
+      "id": "science_adept",
+      "name": "Science adept",
+      "tier": "rare",
+      "image": "assets/skins/science_adept.png"
+    },
+    {
+      "id": "cat",
+      "name": "Cat",
+      "tier": "rare",
+      "image": "assets/skins/cat.png"
+    },
+    {
+      "id": "grey_cat",
+      "name": "Grey cat",
+      "tier": "rare",
+      "image": "assets/skins/grey_cat.png"
+    },
+    {
+      "id": "toaster",
+      "name": "Toaster",
+      "tier": "rare",
+      "image": "assets/skins/toaster.png"
+    },
+    {
+      "id": "vampire",
+      "name": "Vampire",
+      "tier": "rare",
+      "image": "assets/skins/vampire.png"
+    },
+    {
+      "id": "panda",
+      "name": "Panda",
+      "tier": "rare",
+      "image": "assets/skins/panda.png"
+    },
+    {
+      "id": "headset",
+      "name": "Headset",
+      "tier": "rare",
+      "image": "assets/skins/headset.png"
+    },
+    {
+      "id": "tea_cup",
+      "name": "Tea cup",
+      "tier": "rare",
+      "image": "assets/skins/tea_cup.png"
+    },
+    {
+      "id": "reindeer",
+      "name": "Reindeer",
+      "tier": "rare",
+      "image": "assets/skins/reindeer.png"
+    },
+    {
+      "id": "gift_box",
+      "name": "Gift box",
+      "tier": "rare",
+      "image": "assets/skins/gift_box.png"
+    },
+    {
+      "id": "snowman",
+      "name": "Snowman",
+      "tier": "rare",
+      "image": "assets/skins/snowman.png"
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "tier": "rare",
+      "image": "assets/skins/elf.png"
+    },
+    {
+      "id": "gingerbread",
+      "name": "Gingerbread",
+      "tier": "rare",
+      "image": "assets/skins/gingerbread.png"
+    },
+    {
+      "id": "yeti",
+      "name": "Yeti",
+      "tier": "rare",
+      "image": "assets/skins/yeti.png"
+    },
+    {
+      "id": "lunar_dragon",
+      "name": "Lunar dragon",
+      "tier": "rare",
+      "image": "assets/skins/lunar_dragon.png"
+    },
+    {
+      "id": "bandit",
+      "name": "Bandit",
+      "tier": "rare",
+      "image": "assets/skins/bandit.png"
+    },
+    {
+      "id": "leprechaun",
+      "name": "Leprechaun",
+      "tier": "rare",
+      "image": "assets/skins/leprechaun.png"
+    },
+    {
+      "id": "bunny_costume",
+      "name": "Bunny costume",
+      "tier": "rare",
+      "image": "assets/skins/bunny_costume.png"
+    },
+    {
+      "id": "carrot_costume",
+      "name": "Carrot costume",
+      "tier": "rare",
+      "image": "assets/skins/carrot_costume.png"
+    },
+    {
+      "id": "murica",
+      "name": "Murica!",
+      "tier": "rare",
+      "image": "assets/skins/murica.png"
+    },
+    {
+      "id": "tiger",
+      "name": "Tiger",
+      "tier": "rare",
+      "image": "assets/skins/tiger.png"
+    },
+    {
+      "id": "rabbit",
+      "name": "Rabbit",
+      "tier": "rare",
+      "image": "assets/skins/rabbit.png"
+    },
+    {
+      "id": "follower",
+      "name": "Follower",
+      "tier": "rare",
+      "image": "assets/skins/follower.png"
+    },
+    {
+      "id": "astronaut",
+      "name": "Astronaut",
+      "tier": "rare",
+      "image": "assets/skins/astronaut.png"
+    },
+    {
+      "id": "dinosaur",
+      "name": "Dinosaur",
+      "tier": "rare",
+      "image": "assets/skins/dinosaur.png"
+    },
+    {
+      "id": "cyborg_1",
+      "name": "Cyborg RED9",
+      "tier": "rare",
+      "image": "assets/skins/cyborg_1.png"
+    },
+    {
+      "id": "cyborg_2",
+      "name": "Cyborg PKA5",
+      "tier": "rare",
+      "image": "assets/skins/cyborg_2.png"
+    },
+    {
+      "id": "block",
+      "name": "Block",
+      "tier": "rare",
+      "image": "assets/skins/block.png"
+    },
+    {
+      "id": "yellow_crown",
+      "name": "Yellow crown",
+      "tier": "rare",
+      "image": "assets/skins/yellow_crown.png"
+    },
+    {
+      "id": "white_crown",
+      "name": "White crown",
+      "tier": "rare",
+      "image": "assets/skins/white_crown.png"
+    },
+    {
+      "id": "black_crown",
+      "name": "Black crown",
+      "tier": "rare",
+      "image": "assets/skins/black_crown.png"
+    },
+    {
+      "id": "anniversary",
+      "name": "Birthday cake",
+      "tier": "rare",
+      "image": "assets/skins/anniversary.png"
+    },
+    {
+      "id": "country_fr",
+      "name": "France",
+      "tier": "rare",
+      "image": "assets/skins/country_fr.png"
+    },
+    {
+      "id": "country_it",
+      "name": "Italy",
+      "tier": "rare",
+      "image": "assets/skins/country_it.png"
+    },
+    {
+      "id": "country_gb",
+      "name": "United Kingdom",
+      "tier": "rare",
+      "image": "assets/skins/country_gb.png"
+    },
+    {
+      "id": "country_de",
+      "name": "Germany",
+      "tier": "rare",
+      "image": "assets/skins/country_de.png"
+    },
+    {
+      "id": "country_be",
+      "name": "Belgium",
+      "tier": "rare",
+      "image": "assets/skins/country_be.png"
+    },
+    {
+      "id": "country_us",
+      "name": "United States",
+      "tier": "rare",
+      "image": "assets/skins/country_us.png"
+    },
+    {
+      "id": "country_ca",
+      "name": "Canada",
+      "tier": "rare",
+      "image": "assets/skins/country_ca.png"
+    },
+    {
+      "id": "country_cz",
+      "name": "Czechia",
+      "tier": "rare",
+      "image": "assets/skins/country_cz.png"
+    },
+    {
+      "id": "country_ch",
+      "name": "Switzerland",
+      "tier": "rare",
+      "image": "assets/skins/country_ch.png"
+    },
+    {
+      "id": "country_nl",
+      "name": "Netherlands",
+      "tier": "rare",
+      "image": "assets/skins/country_nl.png"
+    },
+    {
+      "id": "country_gr",
+      "name": "Greece",
+      "tier": "rare",
+      "image": "assets/skins/country_gr.png"
+    },
+    {
+      "id": "country_es",
+      "name": "Spain",
+      "tier": "rare",
+      "image": "assets/skins/country_es.png"
+    },
+    {
+      "id": "country_pl",
+      "name": "Poland",
+      "tier": "rare",
+      "image": "assets/skins/country_pl.png"
+    },
+    {
+      "id": "country_no",
+      "name": "Norway",
+      "tier": "rare",
+      "image": "assets/skins/country_no.png"
+    },
+    {
+      "id": "country_au",
+      "name": "Australia",
+      "tier": "rare",
+      "image": "assets/skins/country_au.png"
+    },
+    {
+      "id": "country_se",
+      "name": "Sweden",
+      "tier": "rare",
+      "image": "assets/skins/country_se.png"
+    },
+    {
+      "id": "country_si",
+      "name": "Slovenia",
+      "tier": "rare",
+      "image": "assets/skins/country_si.png"
+    },
+    {
+      "id": "country_ro",
+      "name": "Romania",
+      "tier": "rare",
+      "image": "assets/skins/country_ro.png"
+    },
+    {
+      "id": "country_ru",
+      "name": "Russia",
+      "tier": "rare",
+      "image": "assets/skins/country_ru.png"
+    },
+    {
+      "id": "country_fi",
+      "name": "Finland",
+      "tier": "rare",
+      "image": "assets/skins/country_fi.png"
+    },
+    {
+      "id": "country_hr",
+      "name": "Croatia",
+      "tier": "rare",
+      "image": "assets/skins/country_hr.png"
+    },
+    {
+      "id": "country_il",
+      "name": "Israel",
+      "tier": "rare",
+      "image": "assets/skins/country_il.png"
+    },
+    {
+      "id": "country_hu",
+      "name": "Hungary",
+      "tier": "rare",
+      "image": "assets/skins/country_hu.png"
+    },
+    {
+      "id": "rplace",
+      "name": "r/place",
+      "tier": "rare",
+      "image": "assets/skins/rplace.png"
+    },
+    {
+      "id": "scuba_diver",
+      "name": "Scuba diver",
+      "tier": "rare",
+      "image": "assets/skins/scuba_diver.png"
+    },
+    {
+      "id": "shark_attack",
+      "name": "Shark attack",
+      "tier": "rare",
+      "image": "assets/skins/shark_attack.png"
+    },
+    {
+      "id": "grim_reaper",
+      "name": "Grim reaper",
+      "tier": "rare",
+      "image": "assets/skins/grim_reaper.png"
+    },
+    {
+      "id": "ghost",
+      "name": "Ghost",
+      "tier": "rare",
+      "image": "assets/skins/ghost.png"
+    },
+    {
+      "id": "festive_lights",
+      "name": "Festive lights",
+      "tier": "rare",
+      "image": "assets/skins/festive_lights.png"
+    },
+    {
+      "id": "nutcracker",
+      "name": "Nutcracker",
+      "tier": "rare",
+      "image": "assets/skins/nutcracker.png"
+    },
+    {
+      "id": "shades",
+      "name": "Shades",
+      "tier": "rare",
+      "image": "assets/skins/shades.png"
+    },
+    {
+      "id": "laurel",
+      "name": "Laurel",
+      "tier": "rare",
+      "image": "assets/skins/laurel.png"
+    },
+    {
+      "id": "artist",
+      "name": "Artist",
+      "tier": "rare",
+      "image": "assets/skins/artist.png"
+    },
+    {
+      "id": "detective",
+      "name": "Detective",
+      "tier": "rare",
+      "image": "assets/skins/detective.png"
+    },
+    {
+      "id": "spy",
+      "name": "Spy",
+      "tier": "rare",
+      "image": "assets/skins/spy.png"
+    },
+    {
+      "id": "blue_dinosaur",
+      "name": "Blue dinosaur",
+      "tier": "rare",
+      "image": "assets/skins/blue_dinosaur.png"
+    },
+    {
+      "id": "cow",
+      "name": "Betty",
+      "tier": "rare",
+      "image": "assets/skins/cow.png"
+    },
+    {
+      "id": "whale",
+      "name": "Whale",
+      "tier": "rare",
+      "image": "assets/skins/whale.png"
+    },
+    {
+      "id": "king",
+      "name": "King",
+      "tier": "rare",
+      "image": "assets/skins/king.png"
+    },
+    {
+      "id": "joker",
+      "name": "Joker",
+      "tier": "rare",
+      "image": "assets/skins/joker.png"
+    },
+    {
+      "id": "sushi",
+      "name": "Sushi",
+      "tier": "rare",
+      "image": "assets/skins/sushi.png"
+    },
+    {
+      "id": "fries",
+      "name": "Fries",
+      "tier": "rare",
+      "image": "assets/skins/fries.png"
+    },
+    {
+      "id": "bee_costume",
+      "name": "Bee costume",
+      "tier": "rare",
+      "image": "assets/skins/bee_costume.png"
+    },
+    {
+      "id": "narwhal",
+      "name": "Narwhal",
+      "tier": "rare",
+      "image": "assets/skins/narwhal.png"
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "tier": "rare",
+      "image": "assets/skins/orca.png"
+    },
+    {
+      "id": "wolf",
+      "name": "Wolf",
+      "tier": "rare",
+      "image": "assets/skins/wolf.png"
+    },
+    {
+      "id": "eliminated",
+      "name": "Eliminated",
+      "tier": "rare",
+      "image": "assets/skins/eliminated.png"
+    },
+    {
+      "id": "steampunk",
+      "name": "Steampunk",
+      "tier": "rare",
+      "image": "assets/skins/steampunk.png"
+    },
+    {
+      "id": "alfie",
+      "name": "Alfie",
+      "tier": "rare",
+      "image": "assets/skins/alfie.png"
+    },
+    {
+      "id": "anniversary_2",
+      "name": "Birthday cake 2",
+      "tier": "rare",
+      "image": "assets/skins/anniversary_2.png"
+    },
+    {
+      "id": "burger",
+      "name": "Burger",
+      "tier": "rare",
+      "image": "assets/skins/burger.png"
+    },
+    {
+      "id": "fairy",
+      "name": "Fairy",
+      "tier": "rare",
+      "image": "assets/skins/fairy.png"
+    },
+    {
+      "id": "firefighter",
+      "name": "Firefighter",
+      "tier": "rare",
+      "image": "assets/skins/firefighter.png"
+    },
+    {
+      "id": "monkey",
+      "name": "Monkey",
+      "tier": "rare",
+      "image": "assets/skins/monkey.png"
+    },
+    {
+      "id": "ramen",
+      "name": "Ramen",
+      "tier": "rare",
+      "image": "assets/skins/ramen.png"
+    },
+    {
+      "id": "alien",
+      "name": "Alien",
+      "tier": "rare",
+      "image": "assets/skins/alien.png"
+    },
+    {
+      "id": "cardboard_box",
+      "name": "Cardboard box",
+      "tier": "rare",
+      "image": "assets/skins/cardboard_box.png"
+    },
+    {
+      "id": "graffiti",
+      "name": "Graffiti",
+      "tier": "rare",
+      "image": "assets/skins/graffiti.png"
+    },
+    {
+      "id": "mecha",
+      "name": "Mecha",
+      "tier": "rare",
+      "image": "assets/skins/mecha.png"
+    },
+    {
+      "id": "mummy",
+      "name": "Mummy",
+      "tier": "rare",
+      "image": "assets/skins/mummy.png"
+    },
+    {
+      "id": "jailbreak",
+      "name": "Jailbreak",
+      "tier": "rare",
+      "image": "assets/skins/jailbreak.png"
+    },
+    {
+      "id": "polar_bear",
+      "name": "Polar bear",
+      "tier": "rare",
+      "image": "assets/skins/polar_bear.png"
+    },
+    {
+      "id": "hamster",
+      "name": "Hamster",
+      "tier": "rare",
+      "image": "assets/skins/hamster.png"
+    },
+    {
+      "id": "burglar",
+      "name": "Burglar",
+      "tier": "rare",
+      "image": "assets/skins/burglar.png"
+    },
+    {
+      "id": "cowboy",
+      "name": "Cowboy",
+      "tier": "rare",
+      "image": "assets/skins/cowboy.png"
+    },
+    {
+      "id": "green_cocoa",
+      "name": "Green cocoa",
+      "tier": "rare",
+      "image": "assets/skins/green_cocoa.png"
+    },
+    {
+      "id": "red_cocoa",
+      "name": "Red cocoa",
+      "tier": "rare",
+      "image": "assets/skins/red_cocoa.png"
+    },
+    {
+      "id": "pig",
+      "name": "Pig",
+      "tier": "rare",
+      "image": "assets/skins/pig.png"
+    },
+    {
+      "id": "buffalo",
+      "name": "Buffalo",
+      "tier": "rare",
+      "image": "assets/skins/buffalo.png"
+    },
+    {
+      "id": "apple",
+      "name": "Apple",
+      "tier": "rare",
+      "image": "assets/skins/apple.png"
+    },
+    {
+      "id": "pineapple",
+      "name": "Pineapple",
+      "tier": "rare",
+      "image": "assets/skins/pineapple.png"
+    },
+    {
+      "id": "security_bot",
+      "name": "Security bot",
       "tier": "epic",
-      "image": "assets/skins/skin-80.png"
+      "image": "assets/skins/security_bot.png"
     },
     {
-      "id": "skin-107",
-      "name": "Skin 107",
+      "id": "green_spikes",
+      "name": "Green spikes",
       "tier": "epic",
-      "image": "assets/skins/skin-81.png"
+      "image": "assets/skins/green_spikes.png"
     },
     {
-      "id": "skin-108",
-      "name": "Skin 108",
+      "id": "demon",
+      "name": "Betrayer",
       "tier": "epic",
-      "image": "assets/skins/skin-82.png"
+      "image": "assets/skins/demon.png"
     },
     {
-      "id": "skin-109",
-      "name": "Skin 109",
+      "id": "siren",
+      "name": "Siren",
       "tier": "epic",
-      "image": "assets/skins/skin-83.png"
+      "image": "assets/skins/siren.png"
     },
     {
-      "id": "skin-110",
-      "name": "Skin 110",
+      "id": "mad_scientist",
+      "name": "Mad scientist",
       "tier": "epic",
-      "image": "assets/skins/skin-84.png"
+      "image": "assets/skins/mad_scientist.png"
     },
     {
-      "id": "skin-111",
-      "name": "Skin 111",
+      "id": "cubix",
+      "name": "Cubix",
       "tier": "epic",
-      "image": "assets/skins/skin-85.png"
+      "image": "assets/skins/cubix.png"
     },
     {
-      "id": "skin-112",
-      "name": "Skin 112",
+      "id": "pumpkin",
+      "name": "Pumpkin",
       "tier": "epic",
-      "image": "assets/skins/skin-86.png"
+      "image": "assets/skins/pumpkin.png"
     },
     {
-      "id": "skin-113",
-      "name": "Skin 113",
+      "id": "white_demon",
+      "name": "Invictus",
       "tier": "epic",
-      "image": "assets/skins/skin-87.png"
+      "image": "assets/skins/white_demon.png"
     },
     {
-      "id": "skin-114",
-      "name": "Skin 114",
+      "id": "edm",
+      "name": "EDM",
       "tier": "epic",
-      "image": "assets/skins/skin-88.png"
+      "image": "assets/skins/edm.png"
     },
     {
-      "id": "skin-115",
-      "name": "Skin 115",
+      "id": "top_hat",
+      "name": "Top hat",
       "tier": "epic",
-      "image": "assets/skins/skin-89.png"
+      "image": "assets/skins/top_hat.png"
     },
     {
-      "id": "skin-116",
-      "name": "Skin 116",
+      "id": "cyborg_3",
+      "name": "Cyborg SPDR",
       "tier": "epic",
-      "image": "assets/skins/skin-90.png"
+      "image": "assets/skins/cyborg_3.png"
     },
     {
-      "id": "skin-117",
-      "name": "Skin 117",
+      "id": "shape",
+      "name": "The shape",
+      "tier": "epic",
+      "image": "assets/skins/shape.png"
+    },
+    {
+      "id": "popcorn",
+      "name": "Popcorn",
+      "tier": "epic",
+      "image": "assets/skins/popcorn.png"
+    },
+    {
+      "id": "unicorn",
+      "name": "Unicorn",
+      "tier": "epic",
+      "image": "assets/skins/unicorn.png"
+    },
+    {
+      "id": "fossil",
+      "name": "Fossil",
+      "tier": "epic",
+      "image": "assets/skins/fossil.png"
+    },
+    {
+      "id": "angel",
+      "name": "Angel",
+      "tier": "epic",
+      "image": "assets/skins/angel.png"
+    },
+    {
+      "id": "devil",
+      "name": "Devil",
+      "tier": "epic",
+      "image": "assets/skins/devil.png"
+    },
+    {
+      "id": "stinger",
+      "name": "Stinger",
+      "tier": "epic",
+      "image": "assets/skins/stinger.png"
+    },
+    {
+      "id": "banana",
+      "name": "Banana",
+      "tier": "epic",
+      "image": "assets/skins/banana.png"
+    },
+    {
+      "id": "firefox",
+      "name": "Ignis",
       "tier": "legendary",
-      "image": "assets/skins/skin-91.png"
+      "image": "assets/skins/firefox.png"
     },
     {
-      "id": "skin-118",
-      "name": "Skin 118",
+      "id": "icefox",
+      "name": "Shiver",
       "tier": "legendary",
-      "image": "assets/skins/skin-92.png"
+      "image": "assets/skins/icefox.png"
     },
     {
-      "id": "skin-119",
-      "name": "Skin 119",
-      "tier": "legendary",
-      "image": "assets/skins/skin-93.png"
+      "id": "ewc26-42ktrophygang",
+      "name": "42kTrophyGang",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-42ktrophygang.png"
     },
     {
-      "id": "skin-120",
-      "name": "Skin 120",
-      "tier": "legendary",
-      "image": "assets/skins/skin-94.png"
+      "id": "ewc26-52emp",
+      "name": "52EMP",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-52emp.png"
     },
     {
-      "id": "skin-121",
-      "name": "Skin 121",
-      "tier": "legendary",
-      "image": "assets/skins/skin-95.png"
+      "id": "ewc26-ambiem",
+      "name": "AMBIEM",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-ambiem.png"
     },
     {
-      "id": "skin-122",
-      "name": "Skin 122",
-      "tier": "legendary",
-      "image": "assets/skins/skin-96.png"
+      "id": "ewc26-andromeda",
+      "name": "Andromeda",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-andromeda.png"
     },
     {
-      "id": "skin-123",
-      "name": "Skin 123",
-      "tier": "mythic",
-      "image": "assets/skins/skin-97.png"
+      "id": "ewc26-anis-don-demina",
+      "name": "Anis Don Demina",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-anis-don-demina.png"
     },
     {
-      "id": "skin-124",
-      "name": "Skin 124",
-      "tier": "mythic",
-      "image": "assets/skins/skin-98.png"
+      "id": "ewc26-bananillow",
+      "name": "Bananillow",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-bananillow.png"
     },
     {
-      "id": "skin-125",
-      "name": "Skin 125",
-      "tier": "secret",
-      "image": "assets/skins/skin-99.png"
+      "id": "ewc26-batman-underwear",
+      "name": "Batman Underwear",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-batman-underwear.png"
+    },
+    {
+      "id": "ewc26-bdg",
+      "name": "bdg",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-bdg.png"
+    },
+    {
+      "id": "ewc26-bob",
+      "name": "Bob",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-bob.png"
+    },
+    {
+      "id": "ewc26-born-free",
+      "name": "Born Free",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-born-free.png"
+    },
+    {
+      "id": "ewc26-bubensahne",
+      "name": "Bubensahne",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-bubensahne.png"
+    },
+    {
+      "id": "ewc26-chrome-hearts",
+      "name": "Chrome Hearts",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-chrome-hearts.png"
+    },
+    {
+      "id": "ewc26-drip-too-hard",
+      "name": "Drip Too Hard",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-drip-too-hard.png"
+    },
+    {
+      "id": "ewc26-durr",
+      "name": "durr",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-durr.png"
+    },
+    {
+      "id": "ewc26-faxxianz",
+      "name": "FaxxianZ",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-faxxianz.png"
+    },
+    {
+      "id": "ewc26-frostpike",
+      "name": "Frostpike",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-frostpike.png"
+    },
+    {
+      "id": "ewc26-fzbe",
+      "name": "FZBE",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-fzbe.png"
+    },
+    {
+      "id": "ewc26-glitch-frogs",
+      "name": "Glitch Frogs",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-glitch-frogs.png"
+    },
+    {
+      "id": "ewc26-haha-hmm",
+      "name": "Haha Hmm",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-haha-hmm.png"
+    },
+    {
+      "id": "ewc26-horsies",
+      "name": "Horsies",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-horsies.png"
+    },
+    {
+      "id": "ewc26-hyperdrive",
+      "name": "Hyperdrive",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-hyperdrive.png"
+    },
+    {
+      "id": "ewc26-icedrifters-de",
+      "name": "icedrifters.de",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-icedrifters-de.png"
+    },
+    {
+      "id": "ewc26-im-bad",
+      "name": "Im Bad",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-im-bad.png"
+    },
+    {
+      "id": "ewc26-krabe",
+      "name": "Krabe",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-krabe.png"
+    },
+    {
+      "id": "ewc26-late-but-great",
+      "name": "Late but Great",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-late-but-great.png"
+    },
+    {
+      "id": "ewc26-med-bros",
+      "name": "Med Bros",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-med-bros.png"
+    },
+    {
+      "id": "ewc26-meowmeloen",
+      "name": "Meowmeloen",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-meowmeloen.png"
+    },
+    {
+      "id": "ewc26-narrow",
+      "name": "Narrow",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-narrow.png"
+    },
+    {
+      "id": "ewc26-nbd-never-what",
+      "name": "NBD Never What",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-nbd-never-what.png"
+    },
+    {
+      "id": "ewc26-ne1",
+      "name": "NE1",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-ne1.png"
+    },
+    {
+      "id": "ewc26-no-clue",
+      "name": "No Clue",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-no-clue.png"
+    },
+    {
+      "id": "ewc26-olise",
+      "name": "Olise",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-olise.png"
+    },
+    {
+      "id": "ewc26-poutine",
+      "name": "Poutine",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-poutine.png"
+    },
+    {
+      "id": "ewc26-pritty-ep1c",
+      "name": "Pritty Ep1c",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-pritty-ep1c.png"
+    },
+    {
+      "id": "ewc26-psw",
+      "name": "PSW",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-psw.png"
+    },
+    {
+      "id": "ewc26-purple-swag",
+      "name": "Purple Swag",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-purple-swag.png"
+    },
+    {
+      "id": "ewc26-questionmark",
+      "name": "questionmark",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-questionmark.png"
+    },
+    {
+      "id": "ewc26-real-slovenia-team-w",
+      "name": "Real Slovenia Team W",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-real-slovenia-team-w.png"
+    },
+    {
+      "id": "ewc26-reprise",
+      "name": "Reprise",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-reprise.png"
+    },
+    {
+      "id": "ewc26-skill-issue",
+      "name": "Skill Issue",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-skill-issue.png"
+    },
+    {
+      "id": "ewc26-spookydragon",
+      "name": "Spookydragon",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-spookydragon.png"
+    },
+    {
+      "id": "ewc26-strike",
+      "name": "Strike",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-strike.png"
+    },
+    {
+      "id": "ewc26-svenk-ok",
+      "name": "Svenk ok",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-svenk-ok.png"
+    },
+    {
+      "id": "ewc26-team-egorpro",
+      "name": "Team Egorpro",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-team-egorpro.png"
+    },
+    {
+      "id": "ewc26-team-vanguard",
+      "name": "Team Vanguard",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-team-vanguard.png"
+    },
+    {
+      "id": "ewc26-the-banana-boys",
+      "name": "The Banana Boys",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-the-banana-boys.png"
+    },
+    {
+      "id": "ewc26-the-french-baguettes",
+      "name": "The French Baguettes",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-the-french-baguettes.png"
+    },
+    {
+      "id": "ewc26-the-green-gang",
+      "name": "The Green Gang",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-the-green-gang.png"
+    },
+    {
+      "id": "ewc26-the-maroonders",
+      "name": "The Maroonders",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-the-maroonders.png"
+    },
+    {
+      "id": "ewc26-the-saints",
+      "name": "The Saints",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-the-saints.png"
+    },
+    {
+      "id": "ewc26-tiagoonlix",
+      "name": "TiagoonLix",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-tiagoonlix.png"
+    },
+    {
+      "id": "ewc26-titans-of-asgard",
+      "name": "Titans of Asgard",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-titans-of-asgard.png"
+    },
+    {
+      "id": "ewc26-trans-rights",
+      "name": "Trans Rights!",
+      "tier": "ewc26",
+      "image": "assets/skins/ewc26-trans-rights.png"
     }
   ]
 }
