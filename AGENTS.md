@@ -76,3 +76,18 @@ python3 -m http.server 12000
 
 Then open `http://localhost:12000`. Opening `index.html` via `file://` fails
 because the skins file is loaded with `fetch`.
+
+## Deployment
+
+Live at https://polarna0.github.io/Exoracer-Skin-RNG/ (repo `PolarNA0/Exoracer-Skin-RNG`).
+Pages serves the `gh-pages` branch, which is also the repo's default branch, from `/`.
+
+`master` is the working branch. Publish with:
+
+```bash
+git push "https://x-access-token:${GITHUB_TOKEN}@github.com/PolarNA0/Exoracer-Skin-RNG.git" master:gh-pages
+```
+
+Paths in `index.html`, `app.js` and `data/skins.json` must stay relative — the site
+is served from the `/Exoracer-Skin-RNG/` subpath, so a leading `/` breaks every asset.
+The Pages URL is case-sensitive: use the capitalised repo name.

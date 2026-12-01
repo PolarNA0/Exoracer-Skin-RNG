@@ -2,7 +2,7 @@
 
 A fan-made roll-and-collect game for Exoracer skins.
 
-**Play:** https://polarna0.github.io/exoracer-skin-rng/
+**Play:** https://polarna0.github.io/Exoracer-Skin-RNG/
 
 211 skins across five rarities (Common, Rare, Epic, Legendary, EWC26). Rolls are
 weighted per tier, progress is saved in `localStorage`, and the collection grid
